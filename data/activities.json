@@ -1,5 +1,38 @@
 [
   {
+    "id": "imbank-ambassador",
+    "name": "2027 iM대학생홍보대사",
+    "host": "iM뱅크",
+    "reward": "월 소정의 활동비 (장학금 아님)",
+    "requirement": "2027년 3월 기준 국내 대학 재학·휴학생, 70명 모집",
+    "period": "2027년 3월 ~ 10월",
+    "deadline": "2027-01-10T17:00:00+09:00",
+    "source": "https://www.gukjenews.com/news/articleView.html?idxno=3794653",
+    "sourceLabel": "관련 기사"
+  },
+  {
+    "id": "culture-mentoring",
+    "name": "다문화·탈북학생 멘토링장학금",
+    "host": "한국장학재단",
+    "reward": "시간당 14,000원 (농어촌 18,000원)",
+    "requirement": "참여 대학 재학생, 휴학생 제외",
+    "period": "2026년 3월 ~ 2027년 2월 (일정은 학교마다 달라요)",
+    "deadline": null,
+    "source": "https://www.kosaf.go.kr/ko/mkinfo.do?pg=PTMKKsSrvMntoringCult_01M&ttab1=0",
+    "sourceLabel": "한국장학재단 안내"
+  },
+  {
+    "id": "talent-camp-34",
+    "name": "제34기 대학생 재능봉사 캠프 멘토",
+    "host": "한국장학재단",
+    "reward": "활동지원금 42만 원",
+    "requirement": "참여 대학 재학생, 휴학생도 가능",
+    "period": "2026년 12월 ~ 2027년 2월 (모집 일정은 학교마다 달라요)",
+    "deadline": null,
+    "source": "https://m.culturegb.com/view.php?idx=2619",
+    "sourceLabel": "관련 기사"
+  },
+  {
     "id": "youth-edu",
     "name": "대학생 청소년교육지원장학금",
     "host": "한국장학재단",
