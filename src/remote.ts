@@ -24,6 +24,7 @@ export interface NoticeFile {
 export const NOTICE_PATH = 'public-data/scholarships.json';
 export const ACTIVITY_PATH = 'data/activities.json';
 export const UPCOMING_PATH = 'data/upcoming.json';
+export const PARTNER_PATH = 'data/partner.json';
 export const JOB_PATH = 'data/jobs.json';
 export const SCHOOL_PATH = 'data/schools.json';
 

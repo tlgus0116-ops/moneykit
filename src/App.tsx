@@ -8,6 +8,7 @@ import { APPLY_DEADLINE, BASIS_DATE, SCHOLARSHIPS, type Scholarship } from './da
 import { deadlineLabel, expiryDate, formatDeadline } from './date';
 import { NATIONAL_TIERS, evaluate, hasGpa, isComplete, isNumberIn, type Profile, type Result, type State } from './match';
 import { ACTIVITY_PATH, NOTICE_PATH, UPCOMING_PATH, useRemote, type NoticeFile } from './remote';
+import PartnerCard from './partner';
 import { EMPTY_SAVED, load, openLink, save, type Saved } from './storage';
 import { PickButton, PickedList, togglePicked, type SetSaved } from './picked';
 import { UPCOMING, type Upcoming } from './upcoming';
@@ -795,6 +796,7 @@ function Results(props: { profile: Profile; goProfile: () => void; goDocs: () =>
       <Button display="block" onClick={props.goDocs}>
         서류 챙기러 가기
       </Button>
+      <PartnerCard />
     </section>
   );
 }

@@ -39,3 +39,5 @@ GitHub Actions(`update-data`)가 매일 오전 6시 17분(한국 시간)에 실�
 - 자동 진단하는 장학금: `src/data.ts`, `src/match.ts`
 - 지원구간 경곗값 (해마다 갱신): `src/band.ts`
 - 화면 미리보기 파일 만들기: `npm run build:demo`
+
+지원금킥 바로 가기 버튼은 `data/partner.json`에서 켜요. `url`에 `intoss://앱이름`을 적고 `on`을 `true`로 바꾸면 결과 화면 아래에 나와요.
