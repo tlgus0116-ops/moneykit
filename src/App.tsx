@@ -354,7 +354,7 @@ function Notices() {
           )}
           {n.url && (
             <Button display="block" variant="weak" size="medium" onClick={() => void openLink(n.url)}>
-              홈페이지에서 확인
+              지원하러 가기
             </Button>
           )}
         </article>
