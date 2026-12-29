@@ -1,6 +1,7 @@
 import { Button, Checkbox, TextField } from '@toss/tds-mobile';
 import { useEffect, useState } from 'react';
 import { ACTIVITIES, type Activity } from './activities';
+import AlarmButton from './alarm';
 import { BAND_LIMITS, LIMITS_URL, SIMULATOR_URL, bandFromIncome } from './band';
 import { APPLY_DEADLINE, BASIS_DATE, SCHOLARSHIPS, type Scholarship } from './data';
 import { deadlineLabel, expiryDate, formatDeadline } from './date';
@@ -308,6 +309,7 @@ function Notices() {
 
   return (
     <section>
+      <AlarmButton />
       <TextField
         variant="box"
         label="장학금 찾기"
