@@ -1,0 +1,7 @@
+.demo-button { width: 100%; border: 0; border-radius: 12px; padding: 13px; font: inherit; font-weight: 700; background: #3182f6; color: #fff; }
+.demo-button.weak { background: #e8f3ff; color: #1b64da; }
+.demo-button:disabled { opacity: 0.35; }
+.demo-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #4e5968; }
+.demo-field input { width: 100%; border: 1px solid #e5e8eb; border-radius: 12px; padding: 13px; font: inherit; font-size: 16px; background: #fff; }
+.demo-field small { color: #d22030; }
+.check input { width: 20px; height: 20px; accent-color: #3182f6; }

@@ -1,0 +1,150 @@
+import type { ScholarshipId } from './data';
+
+export type Band = '' | 'basic' | 'ga' | 'na' | 'da' | 'ra' | 'ma' | 'unknown';
+
+export interface Profile {
+  enrollment: '' | 'first' | 'enrolled';
+  lastTerm: boolean;
+  credits: string;
+  score: string;
+  band: Band;
+  distance: '' | 'far' | 'near' | 'unknown';
+  unmarried: '' | 'yes' | 'no';
+}
+
+export const EMPTY_PROFILE: Profile = {
+  enrollment: '',
+  lastTerm: false,
+  credits: '',
+  score: '',
+  band: '',
+  distance: '',
+  unmarried: '',
+};
+
+export type State = 'pass' | 'fail' | 'unknown';
+
+export interface Check {
+  label: string;
+  state: State;
+  detail: string;
+}
+
+export interface Result {
+  state: State;
+  checks: Check[];
+  amount: string | null;
+}
+
+const ELIGIBLE_BANDS: Band[] = ['basic', 'ga', 'na', 'da', 'ra'];
+
+const NATIONAL_AMOUNT: Partial<Record<Band, string>> = {
+  basic: '등록금 필수경비 전액',
+  ga: '학기당 최대 300만 원',
+  na: '학기당 최대 220만 원',
+  da: '학기당 최대 180만 원',
+  ra: '학기당 최대 50만 원',
+};
+
+export function isComplete(p: Profile): boolean {
+  if (!p.enrollment || !p.band || !p.distance || !p.unmarried) return false;
+  if (p.enrollment === 'first') return true;
+  return isNumberIn(p.score, 0, 100) && (p.lastTerm || isNumberIn(p.credits, 0, 30));
+}
+
+export function isNumberIn(value: string, min: number, max: number): boolean {
+  if (value.trim() === '') return false;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= min && n <= max;
+}
+
+function incomeCheck(band: Band): Check {
+  const label = '학자금 지원구간';
+  if (band === '' || band === 'unknown') {
+    return { label, state: 'unknown', detail: '신청 후 산정돼요. 라 구간 이하면 대상이에요.' };
+  }
+  return ELIGIBLE_BANDS.includes(band)
+    ? { label, state: 'pass', detail: '라 구간 이하' }
+    : { label, state: 'fail', detail: '마 구간은 지원 대상이 아니에요.' };
+}
+
+function creditCheck(p: Profile): Check {
+  const label = '이수 학점';
+  if (p.enrollment === 'first') return { label, state: 'pass', detail: '첫 학기는 적용하지 않아요.' };
+  if (p.lastTerm) return { label, state: 'pass', detail: '졸업·초과학기는 학점 기준이 면제돼요.' };
+  if (!isNumberIn(p.credits, 0, 30)) return { label, state: 'unknown', detail: '직전 학기 학점을 입력해 주세요.' };
+  const gap = 12 - Number(p.credits);
+  return gap <= 0
+    ? { label, state: 'pass', detail: '12학점 이상' }
+    : { label, state: 'fail', detail: `12학점까지 ${gap}학점 부족해요.` };
+}
+
+function scoreCheck(p: Profile, minimum: number): Check {
+  const label = '성적';
+  if (!isNumberIn(p.score, 0, 100)) return { label, state: 'unknown', detail: '직전 학기 백분위 점수를 입력해 주세요.' };
+  const gap = Math.round((minimum - Number(p.score)) * 100) / 100;
+  return gap <= 0
+    ? { label, state: 'pass', detail: `${minimum}점 이상` }
+    : { label, state: 'fail', detail: `${minimum}점까지 ${gap}점 부족해요.` };
+}
+
+function nationalScoreCheck(p: Profile): Check {
+  if (p.enrollment === 'first') return { label: '성적', state: 'pass', detail: '첫 학기는 적용하지 않아요.' };
+  const check = scoreCheck(p, p.band === 'basic' ? 70 : 80);
+  if (p.band === 'ga' && check.state === 'fail' && Number(p.score) >= 70) {
+    return { label: '성적', state: 'unknown', detail: 'C학점 경고제 대상이면 가능해요. 남은 횟수를 확인해 주세요.' };
+  }
+  if (p.band === 'unknown' && check.state === 'fail' && Number(p.score) >= 70) {
+    return { label: '성적', state: 'unknown', detail: '지원구간에 따라 70점대도 가능할 수 있어요.' };
+  }
+  return check;
+}
+
+function combine(checks: Check[]): State {
+  if (checks.some((c) => c.state === 'fail')) return 'fail';
+  return checks.some((c) => c.state === 'unknown') ? 'unknown' : 'pass';
+}
+
+export function evaluate(id: ScholarshipId, p: Profile): Result {
+  let checks: Check[];
+  let amount: string | null = null;
+
+  if (id === 'national') {
+    checks = [incomeCheck(p.band), creditCheck(p), nationalScoreCheck(p)];
+    amount = NATIONAL_AMOUNT[p.band] ?? null;
+  } else if (id === 'work') {
+    checks = [
+      incomeCheck(p.band),
+      p.enrollment === 'first'
+        ? { label: '성적', state: 'unknown', detail: '첫 학기 성적 적용 여부는 공고를 확인해 주세요.' }
+        : scoreCheck(p, 70),
+    ];
+  } else {
+    const income: Check =
+      p.band === 'basic'
+        ? { label: '소득', state: 'pass', detail: '기초·차상위' }
+        : p.band === '' || p.band === 'unknown'
+          ? { label: '소득', state: 'unknown', detail: '기초·차상위 여부를 확인해 주세요.' }
+          : { label: '소득', state: 'fail', detail: '기초·차상위만 대상이에요.' };
+    const distance: Check =
+      p.distance === 'far'
+        ? { label: '거리', state: 'pass', detail: '원거리' }
+        : p.distance === 'near'
+          ? { label: '거리', state: 'fail', detail: '부모님 주소가 통학 가능 지역이에요.' }
+          : { label: '거리', state: 'unknown', detail: '원거리 인정 기준을 확인해 주세요.' };
+    const marriage: Check =
+      p.unmarried === 'no'
+        ? { label: '혼인', state: 'fail', detail: '미혼 학생만 대상이에요.' }
+        : { label: '혼인', state: p.unmarried ? 'pass' : 'unknown', detail: '미혼' };
+    const score: Check =
+      p.enrollment === 'first'
+        ? { label: '성적', state: 'pass', detail: '첫 학기는 적용하지 않아요.' }
+        : scoreCheck(p, 70);
+    checks = [income, distance, marriage, creditCheck({ ...p, lastTerm: false }), score];
+    if (p.enrollment === 'enrolled' && p.lastTerm && !isNumberIn(p.credits, 0, 30)) {
+      checks[3] = { label: '이수 학점', state: 'unknown', detail: '학점 적용 여부를 공고에서 확인해 주세요.' };
+    }
+  }
+
+  return { state: combine(checks), checks, amount };
+}

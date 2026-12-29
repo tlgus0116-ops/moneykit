@@ -1,0 +1,32 @@
+{
+  "name": "janghak-kick",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && ait build",
+    "build:web": "tsc --noEmit && vite build",
+    "test": "tsx --test src/match.test.ts scripts/lib.test.mjs",
+    "deploy": "ait deploy",
+    "build:demo": "vite build -c vite.demo.config.ts && python3 demo-src/build.py",
+    "update": "node scripts/update.mjs"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "^3.13.0",
+    "@emotion/react": "^11.14.0",
+    "@toss/tds-mobile": "^2.5.1",
+    "@toss/tds-mobile-ait": "^2.5.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^5.2.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^7.3.8"
+  }
+}
