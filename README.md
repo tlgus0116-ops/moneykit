@@ -42,4 +42,4 @@ GitHub Actions(`update-data`)가 매일 오전 6시 17분(한국 시간)에 실�
 
 지원금킥 바로 가기 버튼은 `data/partner.json`에서 켜요. `url`에 `intoss://앱이름`을 적고 `on`을 `true`로 바꾸면 결과 화면 아래에 나와요.
 
-직접 고른 장학금은 `data/scholarships.json`에 `public-data/scholarships.json`과 같은 항목으로 적고 `npm run update`를 실행해요. 공공데이터와 합쳐져 공고 탭에 나오고, 마감되면 빠져요. `public-data/scholarships.json`은 자동으로 만들어지니 직접 고치지 않아요.
+직접 고른 장학금은 `data/scholarships.json`에 `public-data/scholarships.json`과 같은 항목으로 적고 `npm run update`를 실행해요. 제출 서류는 `docs`에 목록으로 적고, 학교마다 마감이 다르면 `varies`를 `true`로 적어요. 같은 기관·이름이면 공공데이터 대신 여기 적은 내용이 나와요. 공공데이터와 합쳐져 공고 탭에 나오고, 마감되면 빠져요. `public-data/scholarships.json`은 자동으로 만들어지니 직접 고치지 않아요.

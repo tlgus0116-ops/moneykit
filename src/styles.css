@@ -170,3 +170,5 @@ main:has(.picked-bar) { padding-bottom: calc(160px + env(safe-area-inset-bottom)
   .slide-back { animation: none; }
   .spinner { animation-duration: 2.4s; }
 }
+.pickable > .row { flex: 1; min-width: 0; }
+.empty-links { display: flex; gap: 8px; margin-top: 4px; }

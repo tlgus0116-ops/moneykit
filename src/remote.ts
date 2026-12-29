@@ -14,6 +14,8 @@ export interface Notice {
   start: string;
   end: string;
   university: string;
+  docs?: string[];
+  varies?: boolean;
 }
 
 export interface NoticeFile {
@@ -27,6 +29,14 @@ export const UPCOMING_PATH = 'data/upcoming.json';
 export const PARTNER_PATH = 'data/partner.json';
 export const JOB_PATH = 'data/jobs.json';
 export const SCHOOL_PATH = 'data/schools.json';
+
+export const EMPTY_NOTICES: NoticeFile = { sourceVersion: '', items: [] };
+
+export const isNoticeFile = (value: unknown) => Array.isArray((value as NoticeFile | null)?.items);
+
+export const noticeId = (n: Notice) => `notice:${n.organization}|${n.name}`.replace(/\s/g, '');
+
+export const noticeDeadline = (n: Notice) => `${n.end}T23:59:59+09:00`;
 
 export type Status = 'loading' | 'fresh' | 'stale';
 

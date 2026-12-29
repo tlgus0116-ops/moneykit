@@ -7,10 +7,10 @@ import { BAND_LIMITS, LIMITS_URL, SIMULATOR_URL, bandFromIncome } from './band';
 import { APPLY_DEADLINE, BASIS_DATE, SCHOLARSHIPS, type Scholarship } from './data';
 import { deadlineLabel, expiryDate, formatDeadline } from './date';
 import { NATIONAL_TIERS, evaluate, hasGpa, isComplete, isNumberIn, type Profile, type Result, type State } from './match';
-import { ACTIVITY_PATH, NOTICE_PATH, UPCOMING_PATH, useRemote, type NoticeFile } from './remote';
+import { ACTIVITY_PATH, EMPTY_NOTICES, NOTICE_PATH, UPCOMING_PATH, isNoticeFile, noticeDeadline, noticeId, useRemote, type NoticeFile } from './remote';
 import PartnerCard from './partner';
 import { EMPTY_SAVED, load, openLink, save, type Saved } from './storage';
-import { PickButton, PickedList, togglePicked, type SetSaved } from './picked';
+import { PickButton, PickedBar, PickedList, togglePicked, type SetSaved } from './picked';
 import { UPCOMING, type Upcoming } from './upcoming';
 
 type Tab = 'profile' | 'result' | 'notice' | 'activity' | 'docs';
@@ -142,9 +142,9 @@ export default function App() {
       {tab === 'result' && (
         <Results profile={profile} goProfile={openWizard} goDocs={() => setTab('docs')} goNotice={() => setTab('notice')} goActivity={() => setTab('activity')} />
       )}
-      {tab === 'notice' && <Notices />}
+      {tab === 'notice' && <Notices saved={saved} setSaved={setSaved} goDocs={() => setTab('docs')} />}
       {tab === 'activity' && <ActivityTab saved={saved} setSaved={setSaved} goDocs={() => setTab('docs')} />}
-      {tab === 'docs' && <Documents saved={saved} setSaved={setSaved} goActivity={() => setTab('activity')} />}
+      {tab === 'docs' && <Documents saved={saved} setSaved={setSaved} goNotice={() => setTab('notice')} goActivity={() => setTab('activity')} />}
       <footer>
         {BASIS_DATE}에 확인한 공고 기준의 참고용 결과예요. 최종 선발은 한국장학재단과 소속 대학의 심사에 따라요. 입력한
         정보는 이 기기에만 저장돼요.
@@ -462,11 +462,9 @@ function BandFinder(props: { onApply: (band: Profile['band']) => void }) {
   );
 }
 
-const EMPTY_NOTICES: NoticeFile = { sourceVersion: '', items: [] };
 
-const isNoticeFile = (value: unknown) => Array.isArray((value as NoticeFile | null)?.items);
 
-function Notices() {
+function Notices({ saved, setSaved, goDocs }: { saved: Saved; setSaved: SetSaved; goDocs: () => void }) {
   const [file, status] = useRemote<NoticeFile>(NOTICE_PATH, EMPTY_NOTICES, isNoticeFile);
   const [query, setQuery] = useState('');
   const [count, setCount] = useState(20);
@@ -474,7 +472,7 @@ function Notices() {
   const word = query.trim();
   const matched = file.items.filter(
     (n) =>
-      Date.parse(`${n.end}T23:59:59+09:00`) >= now &&
+      Date.parse(noticeDeadline(n)) >= now &&
       [n.name, n.organization, n.qualification, n.region].some((text) => text.includes(word)),
   );
 
@@ -500,9 +498,14 @@ function Notices() {
       {status !== 'loading' && matched.length === 0 && <p className="empty">보여드릴 공고가 아직 없어요.</p>}
       {matched.slice(0, count).map((n, i) => (
         <article key={`${n.organization}-${n.name}-${n.end}-${i}`} className="card">
-          <div className="row">
-            <h2>{n.name}</h2>
-            <span className="badge dday">{deadlineLabel(`${n.end}T23:59:59+09:00`, now)}</span>
+          <div className="pickable">
+            {!(Date.parse(`${n.start}T00:00:00+09:00`) > now) && (
+              <PickButton name={n.name} picked={saved.picked.includes(noticeId(n))} onToggle={() => setSaved((s) => togglePicked(s, noticeId(n)))} />
+            )}
+            <div className="row">
+              <h2>{n.name}</h2>
+              <span className="badge dday">{n.varies ? '학교별 일정' : deadlineLabel(noticeDeadline(n), now)}</span>
+            </div>
           </div>
           <p className="summary">
             {n.organization} · {n.start && `${n.start} ~ `}
@@ -534,6 +537,7 @@ function Notices() {
           더 보기
         </Button>
       )}
+      <PickedBar picked={saved.picked} goDocs={goDocs} />
     </section>
   );
 }
@@ -567,14 +571,7 @@ function ActivityTab({ saved, setSaved, goDocs }: { saved: Saved; setSaved: SetS
         {view === 'upcoming' && <UpcomingList />}
         {view === 'job' && <Jobs />}
       </div>
-      {view === 'activity' && saved.picked.length > 0 && (
-        <div className="picked-bar">
-          <button type="button" onClick={goDocs}>
-            <span>{saved.picked.length}개 담았어요</span>
-            <b>서류에서 챙기기 ›</b>
-          </button>
-        </div>
-      )}
+      {view === 'activity' && <PickedBar picked={saved.picked} goDocs={goDocs} />}
     </>
   );
 }
@@ -906,7 +903,7 @@ function ResultCard(props: { scholarship: Scholarship; result: Result; band: Pro
   );
 }
 
-function Documents(props: { saved: Saved; setSaved: SetSaved; goActivity: () => void }) {
+function Documents(props: { saved: Saved; setSaved: SetSaved; goNotice: () => void; goActivity: () => void }) {
   const { saved, setSaved } = props;
   const [name, setName] = useState('');
   const [issued, setIssued] = useState('');
@@ -931,7 +928,7 @@ function Documents(props: { saved: Saved; setSaved: SetSaved; goActivity: () => 
 
   return (
     <section>
-      <PickedList saved={saved} setSaved={setSaved} goActivity={props.goActivity} />
+      <PickedList saved={saved} setSaved={setSaved} goNotice={props.goNotice} goActivity={props.goActivity} />
       <h2 className="docs-title">국가장학금</h2>
       {SCHOLARSHIPS.filter((s) => s.checklist.length > 0).map((s) => (
         <article key={s.id} className="card">

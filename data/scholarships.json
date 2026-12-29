@@ -1,1 +1,57 @@
-[]
+[
+  {
+    "organization": "(재)한국장학재단",
+    "name": "국가근로장학금",
+    "grade": "○ 직전학기 C0수준(70점/100점 만점 이상)○ 학생이 장애인·자립준비청년((구)보호종료아동)인 경우 성적기준 적용 제외 가능",
+    "income": "○ 학자금 지원 9구간 이하",
+    "support": "○ (26년 시급단가) 교내근로 10320원○ (26년 시급단가) 교외근로 12790원",
+    "qualification": "○ 2027년 1학기 1차 신청은 1월 7일 18시까지, 2차 신청은 2월 2일 ~ 3월 16일 ○ 기본요건을 충족하는 학생에 대해 우선선발 기준을 고려하여 대학자체 선발기준에 따라 선발",
+    "region": "",
+    "url": "https://www.kosaf.go.kr/ssoext/portal_gateway.jsp?bsnId=JH&ref=PTJH_SCRSAPLY&hmNavi=JH,03,01,01&krdsUse=",
+    "start": "2026-11-24",
+    "end": "2027-01-07",
+    "university": "4년제(5~6년제포함)기술대학원격대학전문대(2~3년제)"
+  },
+  {
+    "organization": "(재)한국장학재단",
+    "name": "다문화 · 탈북(이주 · 북한배경)학생 멘토링장학금",
+    "grade": "",
+    "income": "",
+    "support": "○ ('26년) 멘토링 활동시급 도시 14000원 농어촌 18000원",
+    "qualification": "",
+    "region": "",
+    "url": "https://www.kosaf.go.kr/ko/mkinfo.do?pg=PTMKKsSrvMntoringCult_01M&naviParam=MK030301",
+    "start": "2026-03-01",
+    "end": "2027-02-28",
+    "university": "4년제(5~6년제포함)기술대학원격대학일반대학원전문대(2~3년제)전문대학원",
+    "varies": true
+  },
+  {
+    "organization": "(재)한국장학재단",
+    "name": "대학생 청소년 AI 교육지원장학금",
+    "grade": "○ 직전학기 C0수준(70점/100점 만점 이상)",
+    "income": "",
+    "support": "('26년) 멘토링 활동시급 18000원",
+    "qualification": "",
+    "region": "",
+    "url": "https://www.kosaf.go.kr/ko/mkinfo.do?pg=aiES&naviParam=MK030601",
+    "start": "2026-03-01",
+    "end": "2027-02-28",
+    "university": "4년제(5~6년제포함)기술대학원격대학전문대(2~3년제)",
+    "varies": true
+  },
+  {
+    "organization": "(재)한국장학재단",
+    "name": "대학생 청소년교육지원장학금",
+    "grade": "○ 직전학기 C0수준(70점/100점 만점 이상)",
+    "income": "",
+    "support": "○ ('26년) 멘토링 활동시급 12790원",
+    "qualification": "",
+    "region": "",
+    "url": "https://www.kosaf.go.kr/ko/mkinfo.do?pg=PTMKKsSrvMntoringGive_01M&naviParam=MK030401",
+    "start": "2026-03-01",
+    "end": "2027-02-28",
+    "university": "4년제(5~6년제포함)기술대학원격대학전문대(2~3년제)",
+    "varies": true
+  }
+]

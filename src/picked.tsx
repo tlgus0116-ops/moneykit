@@ -1,7 +1,7 @@
 import { Checkbox } from '@toss/tds-mobile';
 import { ACTIVITIES, type Activity } from './activities';
 import { deadlineLabel, formatDeadline } from './date';
-import { ACTIVITY_PATH, useRemote } from './remote';
+import { ACTIVITY_PATH, EMPTY_NOTICES, NOTICE_PATH, isNoticeFile, noticeDeadline, noticeId, useRemote, type NoticeFile } from './remote';
 import { openLink, type Saved } from './storage';
 
 export type SetSaved = (next: (s: Saved) => Saved) => void;
@@ -39,28 +39,55 @@ interface Plan {
   when: string;
   steps: { label: string; go?: string }[];
   url: string;
+  end: number;
 }
 
-function planOf(a: Activity): Plan {
+function planOf(id: string, name: string, deadline: string | null, docs: string[] | undefined, url: string): Plan {
   return {
-    id: a.id,
-    name: a.name,
-    badge: a.deadline ? deadlineLabel(a.deadline) : '학교별 일정',
-    when: a.deadline
-      ? `마감 ${a.deadline.includes('T23:59:59') ? formatDeadline(a.deadline).replace(/ \d{2}:\d{2}$/, '') : formatDeadline(a.deadline)}`
+    id,
+    name,
+    badge: deadline ? deadlineLabel(deadline) : '학교별 일정',
+    when: deadline
+      ? `마감 ${deadline.includes('T23:59:59') ? formatDeadline(deadline).replace(/ \d{2}:\d{2}$/, '') : formatDeadline(deadline)}`
       : '일정은 학교마다 달라요',
     steps: [
-      { label: '공고에서 자격 확인하기', go: '공고' },
-      ...(a.docs ?? ['제출 서류 준비하기']).map((label) => ({ label })),
-      { label: '지원하기', go: '지원' },
+      { label: '공고에서 자격 확인하기', go: url && '공고' },
+      ...(docs ?? ['제출 서류 준비하기']).map((label) => ({ label })),
+      { label: '지원하기', go: url && '지원' },
     ],
-    url: a.source,
+    url,
+    end: deadline ? Date.parse(deadline) : Infinity,
   };
 }
 
-export function PickedList({ saved, setSaved, goActivity }: { saved: Saved; setSaved: SetSaved; goActivity: () => void }) {
+function usePlans(picked: string[]): Plan[] {
   const [activities] = useRemote<Activity[]>(ACTIVITY_PATH, ACTIVITIES, Array.isArray);
-  const plans = activities.filter((a) => saved.picked.includes(a.id)).map(planOf);
+  const [notices] = useRemote<NoticeFile>(NOTICE_PATH, EMPTY_NOTICES, isNoticeFile);
+  return [
+    ...activities.map((a) => planOf(a.id, a.name, a.deadline, a.docs, a.source)),
+    ...notices.items.map((n) => planOf(noticeId(n), `${n.organization} ${n.name}`, n.varies ? null : noticeDeadline(n), n.docs, n.url)),
+  ]
+    .filter((plan) => picked.includes(plan.id))
+    .sort((a, b) => (a.end === b.end ? 0 : a.end - b.end));
+}
+
+export function PickedBar({ picked, goDocs }: { picked: string[]; goDocs: () => void }) {
+  const plans = usePlans(picked);
+  if (plans.length === 0) return null;
+
+  return (
+    <div className="picked-bar">
+      <button type="button" onClick={goDocs}>
+        <span>{plans.length}개 담았어요</span>
+        <b>서류에서 챙기기 ›</b>
+      </button>
+    </div>
+  );
+}
+
+export function PickedList(props: { saved: Saved; setSaved: SetSaved; goNotice: () => void; goActivity: () => void }) {
+  const { saved, setSaved } = props;
+  const plans = usePlans(saved.picked);
 
   const check = (key: string, on: boolean) =>
     setSaved((s) => ({ ...s, done: on ? [...s.done, key] : s.done.filter((d) => d !== key) }));
@@ -68,15 +95,22 @@ export function PickedList({ saved, setSaved, goActivity }: { saved: Saved; setS
   return (
     <div className="group picked">
       <h2>
-        내가 담은 활동
+        내가 담은 공고·활동
         <span>{plans.length}개</span>
       </h2>
       {plans.length === 0 && (
-        <button type="button" className="card empty-pick" onClick={goActivity}>
-          <strong>아직 담은 활동이 없어요</strong>
-          <span className="summary">대외활동에서 동그라미를 누르면 여기서 챙길 수 있어요.</span>
-          <span className="more">활동 고르러 가기</span>
-        </button>
+        <div className="card empty-pick">
+          <strong>아직 담은 게 없어요</strong>
+          <span className="summary">공고나 대외활동에서 동그라미를 누르면 여기서 서류를 챙길 수 있어요.</span>
+          <div className="empty-links">
+            <button type="button" className="go" onClick={props.goNotice}>
+              장학 공고 ›
+            </button>
+            <button type="button" className="go" onClick={props.goActivity}>
+              대외활동 ›
+            </button>
+          </div>
+        </div>
       )}
       {plans.map((plan) => {
         const keys = plan.steps.map((step) => `pick:${plan.id}:${step.label}`);
