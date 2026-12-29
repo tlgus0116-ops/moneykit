@@ -2,39 +2,37 @@
   {
     "id": "inspire-mentor-2027",
     "name": "인스파이어 미래 장학생 멘토단",
+    "limit": "서울·인천에서 활동 · 4명 모집",
+    "category": "멘토링",
     "host": "인스파이어 미래 장학금 지원사업",
     "reward": "소모임 운영비 80만 원 (개인 장학금 아님)",
     "requirement": "서울·인천에서 활동할 수 있는 전국 대학 재학·휴학생, 4명 모집",
     "period": "2027년 1월 ~ 5월 · 마감 시각은 공고에 없으니 미리 지원하세요",
     "deadline": "2027-01-04T23:59:59+09:00",
     "source": "https://www.syu.ac.kr/blog/2027-%EC%9D%B8%EC%8A%A4%ED%8C%8C%EC%9D%B4%EC%96%B4-%EB%AF%B8%EB%9E%98-%EC%9E%A5%ED%95%99%EA%B8%88-%EC%A7%80%EC%9B%90%EC%82%AC%EC%97%85-%EB%8C%80%ED%95%99%EC%83%9D-%EB%A9%98%ED%86%A0%EB%8B%A8/",
-    "sourceLabel": "공고 보고 지원하기"
+    "sourceLabel": "공고 보고 지원하기",
+    "docs": [
+      "지원서에 소모임 활동기획안 쓰기"
+    ]
   },
   {
-    "id": "value-jump-7",
-    "name": "인천공항 가치점프 7기",
-    "host": "인천국제공항공사 · 사단법인 점프",
-    "reward": "연 300만 원 (활동지원금 50만 원 포함)",
-    "requirement": "인천·경기에서 활동할 수 있는 재학·휴학생, 2027년 1학기 기준 2학기 이상 남은 학생",
-    "period": "2027년 3월 ~ 12월, 주 2~3회 총 6시간 청소년 교육봉사",
-    "deadline": "2027-01-07T23:59:00+09:00",
-    "source": "https://www.value-jump.org",
+    "id": "db-dreamleader-2027",
+    "name": "DB 드림리더 장학생",
+    "limit": "3학년만",
+    "category": "봉사",
+    "host": "DB김준기문화재단",
+    "reward": "학기당 400만 원 (최대 4회)",
+    "requirement": "2027년 1학기에 5·6학기(3학년), 평점 B0 이상. 2027년에 해외 체류나 인턴을 할 예정이면 안 돼요",
+    "period": "2027년 2월 ~ 2028년 2월, 봉사 프로그램을 직접 기획하고 실천",
+    "deadline": "2027-01-07T17:00:00+09:00",
+    "source": "https://www.dbfoundation.or.kr/",
     "sourceLabel": "지원하러 가기"
-  },
-  {
-    "id": "emons-19",
-    "name": "에몬스 장학생 19기",
-    "host": "에몬스가구",
-    "reward": "500만 원 (20명 선발)",
-    "requirement": "2027년 1학기 재학 예정, 직전 학기 3.5/4.5 이상, 학과장·지도교수 추천서 필요 (신입생·2월 졸업예정자 제외)",
-    "period": "1월 8일 17시까지 추천서도 도착해야 해요 · PC로만 지원 · 발표 2월 10일",
-    "deadline": "2027-01-08T17:00:00+09:00",
-    "source": "https://linkareer.com/activity/366054",
-    "sourceLabel": "공고 보고 지원하기"
   },
   {
     "id": "work-on-campus",
     "name": "국가근로 교내근로",
+    "limit": "9구간(라) 이하",
+    "category": "근로",
     "host": "한국장학재단 국가근로장학금",
     "reward": "시간당 10,320원 (2026년 기준)",
     "requirement": "지원구간 9구간(라) 이하, 직전 학기 70점 이상 (예외 있음)",
@@ -46,6 +44,8 @@
   {
     "id": "work-off-campus",
     "name": "국가근로 교외근로",
+    "limit": "9구간(라) 이하",
+    "category": "근로",
     "host": "한국장학재단 국가근로장학금",
     "reward": "시간당 12,790원 (2026년 기준)",
     "requirement": "지원구간 9구간(라) 이하, 직전 학기 70점 이상 (예외 있음)",
@@ -55,8 +55,43 @@
     "sourceLabel": "지원하러 가기"
   },
   {
+    "id": "value-jump-7",
+    "name": "인천공항 가치점프 7기",
+    "limit": "인천·경기에서 활동",
+    "category": "봉사",
+    "host": "인천국제공항공사 · 사단법인 점프",
+    "reward": "연 300만 원 (활동지원금 50만 원 포함)",
+    "requirement": "인천·경기에서 활동할 수 있는 재학·휴학생, 2027년 1학기 기준 2학기 이상 남은 학생",
+    "period": "2027년 3월 ~ 12월, 주 2~3회 총 6시간 청소년 교육봉사",
+    "deadline": "2027-01-07T23:59:00+09:00",
+    "source": "https://www.value-jump.org",
+    "sourceLabel": "지원하러 가기"
+  },
+  {
+    "id": "emons-19",
+    "name": "에몬스 장학생 19기",
+    "limit": "평점 3.5 이상 · 교수 추천서 필요",
+    "category": "장학생",
+    "host": "에몬스가구",
+    "reward": "500만 원 (20명 선발)",
+    "requirement": "2027년 1학기 재학 예정, 직전 학기 3.5/4.5 이상, 학과장·지도교수 추천서 필요 (신입생·2월 졸업예정자 제외)",
+    "period": "1월 8일 17시까지 추천서도 도착해야 해요 · PC로만 지원 · 발표 2월 10일",
+    "deadline": "2027-01-08T17:00:00+09:00",
+    "source": "https://linkareer.com/activity/366054",
+    "sourceLabel": "공고 보고 지원하기",
+    "docs": [
+      "교수님께 추천서 부탁하기",
+      "성장계획서 쓰기 (PDF, 10장 이내)",
+      "성적증명서",
+      "재학·휴학증명서",
+      "가족관계증명서 (부모 기준)",
+      "학자금 지원구간 통지서"
+    ]
+  },
+  {
     "id": "imbank-ambassador",
     "name": "2027 iM대학생홍보대사",
+    "category": "홍보대사",
     "host": "iM뱅크",
     "reward": "월 소정의 활동비 (장학금 아님)",
     "requirement": "2027년 3월 기준 국내 대학 재학·휴학생, 70명 모집",
@@ -66,8 +101,42 @@
     "sourceLabel": "지원하러 가기"
   },
   {
+    "id": "ckd-gochon-2027",
+    "name": "종근당고촌재단 생활비 장학생",
+    "limit": "서울 소재 대학 · 2학년 진학 예정자만",
+    "category": "멘토링",
+    "host": "종근당고촌재단",
+    "reward": "월 50만 원 (연 600만 원)",
+    "requirement": "서울 소재 4년제 대학 2학년 진학 예정, 2027년 가 구간 이하 또는 2026년 2학기 2구간 이하",
+    "period": "졸업까지 최대 3년, 고등학생 멘토링 주 1회 2시간",
+    "deadline": "2027-01-20T15:00:00+09:00",
+    "source": "https://www.mju.ac.kr/mjukr/259/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGbWp1a3IlMkYxNDUlMkYyMzgyNDYlMkZhcnRjbFZpZXcuZG8lM0Y%3D",
+    "sourceLabel": "공고 보기",
+    "docs": [
+      "가족관계증명서 (부모 명의)",
+      "성적증명서 (2026년 2학기 포함)",
+      "학자금 지원구간 통지서",
+      "장학생 서약서",
+      "증명사진"
+    ]
+  },
+  {
+    "id": "universiade-2027",
+    "name": "충청 유니버시아드 자원봉사",
+    "category": "봉사",
+    "host": "2027 충청 유니버시아드대회",
+    "reward": "봉사시간 인정 (장학금 없음)",
+    "requirement": "2027학년도 신입생, 재학생, 휴학생",
+    "period": "1월 1일부터 신청, 일찍 마감될 수 있어요. 유니폼 지급, 5시간 이상 근무하면 실비 지원",
+    "deadline": "2027-05-31T23:59:59+09:00",
+    "source": "https://volunteer.2027chungcheong.com/kor",
+    "sourceLabel": "지원하러 가기"
+  },
+  {
     "id": "culture-mentoring",
     "name": "다문화·탈북학생 멘토링장학금",
+    "limit": "참여 대학 재학생만",
+    "category": "멘토링",
     "host": "한국장학재단",
     "reward": "시간당 14,000원 (농어촌 18,000원)",
     "requirement": "참여 대학 재학생, 휴학생 제외",
@@ -79,6 +148,8 @@
   {
     "id": "talent-camp-34",
     "name": "제34기 대학생 재능봉사 캠프 멘토",
+    "limit": "참여 대학 학생만",
+    "category": "봉사",
     "host": "한국장학재단",
     "reward": "활동지원금 42만 원",
     "requirement": "참여 대학 재학생, 휴학생도 가능",
@@ -90,6 +161,8 @@
   {
     "id": "youth-edu",
     "name": "대학생 청소년교육지원장학금",
+    "limit": "참여 대학 재학생만",
+    "category": "멘토링",
     "host": "한국장학재단",
     "reward": "시간당 12,790원",
     "requirement": "참여 대학 재학생, 성적 70점 이상",
@@ -101,6 +174,7 @@
   {
     "id": "dreamclass",
     "name": "삼성드림클래스 대학생멘토",
+    "category": "멘토링",
     "host": "삼성복지재단",
     "reward": "400만 원 (온라인 전용은 300만 원)",
     "requirement": "중학생 멘토링, 세부 자격은 공고 확인",

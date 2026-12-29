@@ -1,5 +1,5 @@
 import { Button, Checkbox, TextField } from '@toss/tds-mobile';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ACTIVITIES, type Activity } from './activities';
 import AlarmButton from './alarm';
 import Jobs from './jobs';
@@ -9,6 +9,7 @@ import { deadlineLabel, expiryDate, formatDeadline } from './date';
 import { NATIONAL_TIERS, evaluate, hasGpa, isComplete, isNumberIn, type Profile, type Result, type State } from './match';
 import { ACTIVITY_PATH, NOTICE_PATH, UPCOMING_PATH, useRemote, type NoticeFile } from './remote';
 import { EMPTY_SAVED, load, openLink, save, type Saved } from './storage';
+import { PickButton, PickedList, togglePicked, type SetSaved } from './picked';
 import { UPCOMING, type Upcoming } from './upcoming';
 
 type Tab = 'profile' | 'result' | 'notice' | 'activity' | 'docs';
@@ -93,8 +94,8 @@ export default function App() {
         <Results profile={profile} goProfile={() => setTab('profile')} goDocs={() => setTab('docs')} />
       )}
       {tab === 'notice' && <Notices />}
-      {tab === 'activity' && <ActivityTab />}
-      {tab === 'docs' && <Documents saved={saved} setSaved={setSaved} />}
+      {tab === 'activity' && <ActivityTab saved={saved} setSaved={setSaved} goDocs={() => setTab('docs')} />}
+      {tab === 'docs' && <Documents saved={saved} setSaved={setSaved} goActivity={() => setTab('activity')} />}
       <footer>
         {BASIS_DATE}에 확인한 공고 기준의 참고용 결과예요. 최종 선발은 한국장학재단과 소속 대학의 심사에 따라요. 입력한
         정보는 이 기기에만 저장돼요.
@@ -369,8 +370,14 @@ function Notices() {
   );
 }
 
-function ActivityTab() {
+interface PickProps {
+  picked: string[];
+  onPick: (id: string) => void;
+}
+
+function ActivityTab({ saved, setSaved, goDocs }: { saved: Saved; setSaved: SetSaved; goDocs: () => void }) {
   const [view, setView] = useState<'activity' | 'upcoming' | 'job'>('activity');
+  const pick: PickProps = { picked: saved.picked, onPick: (id) => setSaved((s) => togglePicked(s, id)) };
 
   return (
     <>
@@ -387,61 +394,127 @@ function ActivityTab() {
           </button>
         ))}
       </div>
-      {view === 'activity' && <Activities />}
-      {view === 'upcoming' && <UpcomingList />}
-      {view === 'job' && <Jobs />}
+      <div key={view} className="slide">
+        {view === 'activity' && <Activities {...pick} />}
+        {view === 'upcoming' && <UpcomingList />}
+        {view === 'job' && <Jobs />}
+      </div>
+      {view === 'activity' && saved.picked.length > 0 && (
+        <div className="picked-bar">
+          <button type="button" onClick={goDocs}>
+            <span>{saved.picked.length}개 담았어요</span>
+            <b>서류에서 챙기기 ›</b>
+          </button>
+        </div>
+      )}
     </>
+  );
+}
+
+function Fold({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <div className={open ? 'fold open' : 'fold'}>
+      <div>
+        <div className="fold-body">{children}</div>
+      </div>
+    </div>
   );
 }
 
 function UpcomingList() {
   const [list, status] = useRemote<Upcoming[]>(UPCOMING_PATH, UPCOMING, Array.isArray);
+  const [openId, setOpenId] = useState('');
 
   return (
-    <section>
-      <p className="summary">곧 모집할 활동이에요. 시기는 지난 일정으로 예상한 거라 새 공고를 꼭 확인해 주세요.</p>
+    <section className="upcoming">
+      <p className="summary">곧 모집할 활동이에요. 시기는 지난 모집보다 10일쯤 앞당긴 예상이니 새 공고를 꼭 확인해 주세요.</p>
       {status === 'stale' && <p className="note">최신 목록을 불러오지 못해 저장된 목록을 보여드려요.</p>}
       {list.length === 0 && <p className="empty">곧 모집할 활동이 아직 없어요.</p>}
-      {list.map((u) => (
-        <article key={u.id} className="card">
-          <div className="row">
-            <h2>{u.name}</h2>
-            <span className="badge unknown">{u.expected}</span>
-          </div>
-          <p className="summary">{u.host}</p>
-          <p className="amount">{u.reward}</p>
-          <p className="summary">{u.about}</p>
-          <p className="summary">{u.last}</p>
-          <div className="prepare">
-            <strong>미리 준비할 것</strong>
-            <ol>
-              {u.prepare.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          </div>
-          <Button display="block" variant="weak" size="medium" onClick={() => void openLink(u.source)}>
-            홈페이지에서 확인
-          </Button>
-        </article>
-      ))}
+      {list.map((u) => {
+        const open = openId === u.id;
+        return (
+          <article key={u.id} className="card">
+            <button type="button" className="result" aria-expanded={open} onClick={() => setOpenId(open ? '' : u.id)}>
+              <span className="row">
+                <strong>{u.name}</strong>
+                <span className="badge unknown">{u.expected}</span>
+              </span>
+              <span className="amount">{u.reward}</span>
+              <span className="more">{open ? '접기' : '준비할 것 보기'}</span>
+            </button>
+            <Fold open={open}>
+              <p className="summary">{u.about}</p>
+              <div className="prepare">
+                <strong>미리 준비할 것</strong>
+                <ol>
+                  {u.prepare.map((step, index) => (
+                    <li key={step}>
+                      <b>{index + 1}</b>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <dl className="facts past">
+                <dt>지난 모집</dt>
+                <dd>
+                  {u.last.replace(/^[^:]+: /, '').split(', ').map((line) => (
+                    <div key={line}>{line}</div>
+                  ))}
+                </dd>
+              </dl>
+              <Button display="block" variant="weak" size="medium" onClick={() => void openLink(u.source)}>
+                홈페이지에서 확인
+              </Button>
+            </Fold>
+          </article>
+        );
+      })}
     </section>
   );
 }
 
-function Activities() {
+const CATEGORIES = ['전체', '봉사', '멘토링', '근로', '그 외'];
+
+function inCategory(a: Activity, category: string): boolean {
+  if (category === '전체') return true;
+  if (category === '그 외') return !CATEGORIES.includes(a.category ?? '');
+  return a.category === category;
+}
+
+function deadlineText(deadline: string): string {
+  const text = formatDeadline(deadline);
+  return deadline.includes('T23:59:59') ? text.replace(/ \d{2}:\d{2}$/, '') : text;
+}
+
+function Activities({ picked, onPick }: PickProps) {
   const now = Date.now();
   const [list, status] = useRemote<Activity[]>(ACTIVITY_PATH, ACTIVITIES, Array.isArray);
   const closed = (deadline: string | null) => deadline !== null && now > Date.parse(deadline);
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('전체');
+  const [openId, setOpenId] = useState('');
   const word = query.trim().toLowerCase();
   const items = list
+    .filter((a) => inCategory(a, category))
     .filter((a) => [a.name, a.host, a.reward, a.requirement].some((text) => text.toLowerCase().includes(word)))
-    .sort((a, b) => Number(closed(a.deadline)) - Number(closed(b.deadline)));
+    .sort((a, b) => (Date.parse(a.deadline ?? '') || 0) - (Date.parse(b.deadline ?? '') || 0));
+  const groups = [
+    { title: '지금 모집 중', items: items.filter((a) => a.deadline !== null && !closed(a.deadline)) },
+    { title: '학교마다 일정이 달라요', items: items.filter((a) => a.deadline === null) },
+    { title: '마감됐어요', items: items.filter((a) => closed(a.deadline)) },
+  ].filter((group) => group.items.length > 0);
 
   return (
     <section>
-      <p className="summary">활동하고 장학금을 받는 프로그램이에요. 마감된 공고는 다음 모집을 준비할 때 참고하세요.</p>
+      <AlarmButton />
+      <div className="filters">
+        {CATEGORIES.map((c) => (
+          <button key={c} type="button" className="filter" aria-pressed={category === c} onClick={() => setCategory(c)}>
+            {c}
+          </button>
+        ))}
+      </div>
       {status === 'stale' && <p className="note">최신 목록을 불러오지 못해 저장된 목록을 보여드려요.</p>}
       <TextField
         variant="box"
@@ -452,22 +525,59 @@ function Activities() {
         onChange={(e) => setQuery(e.target.value)}
       />
       {items.length === 0 && <p className="empty">찾는 활동이 없어요.</p>}
-      {items.map((a) => (
-        <article key={a.id} className="card">
-          <div className="row">
-            <h2>{a.name}</h2>
-            <span className={`badge ${closed(a.deadline) ? 'closed' : 'dday'}`}>
-              {a.deadline ? deadlineLabel(a.deadline, now) : '학교별 일정'}
-            </span>
+      {groups.map((group) => (
+        <div key={group.title} className="group">
+          <h2>
+            {group.title}
+            <span>{group.items.length}개</span>
+          </h2>
+          <div className="card list">
+            {group.items.map((a) => {
+              const open = openId === a.id;
+              const pay = /^(.+?) \((.+)\)$/.exec(a.reward);
+              return (
+                <article key={a.id} className="item">
+                  <div className="pickable">
+                    {!closed(a.deadline) && <PickButton name={a.name} picked={picked.includes(a.id)} onToggle={() => onPick(a.id)} />}
+                  <button type="button" className="result" aria-expanded={open} onClick={() => setOpenId(open ? '' : a.id)}>
+                    <span className="row">
+                      <strong>{a.name}</strong>
+                      <span className={`badge ${closed(a.deadline) ? 'closed' : 'dday'}`}>
+                        {a.deadline ? deadlineLabel(a.deadline, now) : '학교별 일정'}
+                      </span>
+                    </span>
+                    {a.limit && <span className="limit">{a.limit}</span>}
+                    <span className="row">
+                      <span className="pay">
+                        <b>{pay ? pay[1] : a.reward}</b>
+                        {pay && <small>{pay[2]}</small>}
+                      </span>
+                      <svg className="arrow" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </span>
+                  </button>
+                  </div>
+                  <Fold open={open}>
+                    <dl className="facts">
+                      <dt>주최</dt>
+                      <dd>{a.host}</dd>
+                      <dt>마감</dt>
+                      <dd>{a.deadline ? deadlineText(a.deadline) : '학교마다 달라요'}</dd>
+                      <dt>자격</dt>
+                      <dd>{a.requirement}</dd>
+                      <dt>기간</dt>
+                      <dd>{a.period}</dd>
+                    </dl>
+                    <Button display="block" variant="weak" size="medium" onClick={() => void openLink(a.source)}>
+                      {a.sourceLabel}
+                    </Button>
+                  </Fold>
+                </article>
+              );
+            })}
           </div>
-          <p className="summary">{a.host}</p>
-          <p className="amount">{a.reward}</p>
-          <p className="summary">{a.requirement}</p>
-          <p className="summary">{a.period}</p>
-          <Button display="block" variant="weak" size="medium" onClick={() => void openLink(a.source)}>
-            {a.sourceLabel}
-          </Button>
-        </article>
+        </div>
       ))}
     </section>
   );
@@ -481,6 +591,8 @@ function deadlineSentence(deadline: string): string {
 }
 
 function Results(props: { profile: Profile; goProfile: () => void; goDocs: () => void }) {
+  const [openId, setOpenId] = useState('');
+
   if (!isComplete(props.profile)) {
     return (
       <section>
@@ -511,7 +623,7 @@ function Results(props: { profile: Profile; goProfile: () => void; goDocs: () =>
       </h1>
       <p className="deadline">{deadlineSentence(APPLY_DEADLINE)}</p>
       {results.map(({ scholarship, result }) => (
-        <ResultCard key={scholarship.id} scholarship={scholarship} result={result} band={props.profile.band} />
+        <ResultCard key={scholarship.id} scholarship={scholarship} result={result} band={props.profile.band} open={openId === scholarship.id} onToggle={() => setOpenId(openId === scholarship.id ? '' : scholarship.id)} />
       ))}
       <Button display="block" onClick={props.goDocs}>
         서류 챙기러 가기
@@ -562,14 +674,14 @@ function WorkPay() {
   );
 }
 
-function ResultCard({ scholarship, result, band }: { scholarship: Scholarship; result: Result; band: Profile['band'] }) {
-  const [open, setOpen] = useState(false);
+function ResultCard(props: { scholarship: Scholarship; result: Result; band: Profile['band']; open: boolean; onToggle: () => void }) {
+  const { scholarship, result, band, open, onToggle } = props;
   const failed = result.checks.find((c) => c.state === 'fail');
   const description = failed ? failed.detail : (result.amount ?? scholarship.summary);
 
   return (
     <article className="card">
-      <button type="button" className="result" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="result" aria-expanded={open} onClick={onToggle}>
         <span className="row">
           <strong>{scholarship.name}</strong>
           <span className={`badge ${result.state}`}>{STATE_LABEL[result.state]}</span>
@@ -577,8 +689,7 @@ function ResultCard({ scholarship, result, band }: { scholarship: Scholarship; r
         <span className="summary">{description}</span>
         <span className="more">{open ? '접기' : '조건 보기'}</span>
       </button>
-      {open && (
-        <>
+      <Fold open={open}>
           {scholarship.id === 'national' && <NationalTiers band={band} />}
           {scholarship.id === 'work' && <WorkPay />}
           <ul>
@@ -594,13 +705,12 @@ function ResultCard({ scholarship, result, band }: { scholarship: Scholarship; r
           <Button display="block" variant="weak" size="medium" onClick={() => void openLink(scholarship.source)}>
             한국장학재단 공식 안내
           </Button>
-        </>
-      )}
+      </Fold>
     </article>
   );
 }
 
-function Documents(props: { saved: Saved; setSaved: (next: (s: Saved) => Saved) => void }) {
+function Documents(props: { saved: Saved; setSaved: SetSaved; goActivity: () => void }) {
   const { saved, setSaved } = props;
   const [name, setName] = useState('');
   const [issued, setIssued] = useState('');
@@ -625,6 +735,8 @@ function Documents(props: { saved: Saved; setSaved: (next: (s: Saved) => Saved) 
 
   return (
     <section>
+      <PickedList saved={saved} setSaved={setSaved} goActivity={props.goActivity} />
+      <h2 className="docs-title">국가장학금</h2>
       {SCHOLARSHIPS.map((s) => (
         <article key={s.id} className="card">
           <div className="row">

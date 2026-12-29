@@ -15,7 +15,7 @@ function supported(): boolean {
 type Status = 'idle' | 'pending' | 'agreed' | 'rejected' | 'error';
 
 const MESSAGE: Record<Status, string> = {
-  idle: '매주 월요일 오전 10시에 알려드려요.',
+  idle: '새로 올라온 장학금·봉사·대외활동을 매주 월요일 오전 10시에 알려드려요.',
   pending: '동의 화면을 여는 중이에요.',
   agreed: '알림을 신청했어요. 매주 월요일 오전 10시에 알려드려요.',
   rejected: '알림에 동의하지 않았어요.',
@@ -59,7 +59,7 @@ export default function AlarmButton() {
         disabled={status === 'pending' || status === 'agreed'}
         onClick={request}
       >
-        장학 공고 알림 받기
+        새 공고 알림 받기
       </Button>
       <p className="summary">{MESSAGE[status]}</p>
     </div>

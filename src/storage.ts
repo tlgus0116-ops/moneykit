@@ -12,11 +12,12 @@ export interface Saved {
   profile: Profile;
   done: string[];
   documents: MyDocument[];
+  picked: string[];
 }
 
 const KEY = 'janghak-kick:v1';
 
-export const EMPTY_SAVED: Saved = { profile: EMPTY_PROFILE, done: [], documents: [] };
+export const EMPTY_SAVED: Saved = { profile: EMPTY_PROFILE, done: [], documents: [], picked: [] };
 
 async function read(): Promise<string | null> {
   try {
@@ -35,6 +36,7 @@ export async function load(): Promise<Saved> {
       profile: { ...EMPTY_PROFILE, ...parsed.profile },
       done: parsed.done ?? [],
       documents: parsed.documents ?? [],
+      picked: parsed.picked ?? [],
     };
   } catch {
     return EMPTY_SAVED;
