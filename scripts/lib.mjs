@@ -61,6 +61,16 @@ function pick(record, prefix) {
   return key ? String(record[key] ?? '').trim() : '';
 }
 
+function toText(value) {
+  const cleaned = value
+    .replace(/※\s*자세한 사항은[^○※]*(?:홈페이지|첨부파일)\s*참고/g, '')
+    .replace(/※\s*기관확인필요/g, '')
+    .trim();
+  return cleaned === '해당없음' ? '' : cleaned;
+}
+
+const TEXT_KEYS = ['university', 'grade', 'income', 'support', 'qualification', 'region'];
+
 function toDate(value) {
   const match = value.match(/^(\d{4})\D?(\d{1,2})\D?(\d{1,2})/);
   return match ? `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}` : '';
@@ -80,6 +90,7 @@ export function convert(records, today) {
     .filter((record) => pick(record, '상품구분') !== '학자금')
     .map((record) => {
       const item = Object.fromEntries(Object.entries(FIELDS).map(([key, column]) => [key, pick(record, column)]));
+      for (const key of TEXT_KEYS) item[key] = toText(item[key]);
       return { ...item, start: toDate(item.start), end: toDate(item.end), url: toUrl(item.url) };
     })
     .filter((item) => item.name && item.end >= today && !EXCLUDED.includes(item.organization.replace(/\s/g, '')))

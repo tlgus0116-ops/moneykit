@@ -44,8 +44,8 @@
     "requirement": "지원구간 9구간(라) 이하, 직전 학기 70점 이상 (예외 있음)",
     "period": "2027년 1학기 · 2차 신청은 2월 2일 ~ 3월 16일",
     "deadline": "2027-01-07T18:00:00+09:00",
-    "source": "https://www.kosaf.go.kr/ko/main.do",
-    "sourceLabel": "지원하러 가기"
+    "source": "https://www.kosaf.go.kr/ssoext/portal_gateway.jsp?bsnId=JH&ref=PTJH_SCRSAPLY&hmNavi=JH,03,01,01&krdsUse=",
+    "sourceLabel": "신청하러 가기"
   },
   {
     "id": "work-off-campus",
@@ -57,8 +57,8 @@
     "requirement": "지원구간 9구간(라) 이하, 직전 학기 70점 이상 (예외 있음)",
     "period": "2027년 1학기 · 2차 신청은 2월 2일 ~ 3월 16일",
     "deadline": "2027-01-07T18:00:00+09:00",
-    "source": "https://www.kosaf.go.kr/ko/main.do",
-    "sourceLabel": "지원하러 가기"
+    "source": "https://www.kosaf.go.kr/ssoext/portal_gateway.jsp?bsnId=JH&ref=PTJH_SCRSAPLY&hmNavi=JH,03,01,01&krdsUse=",
+    "sourceLabel": "신청하러 가기"
   },
   {
     "id": "value-jump-7",
@@ -70,7 +70,7 @@
     "requirement": "인천·경기에서 활동할 수 있는 재학·휴학생, 2027년 1학기 기준 2학기 이상 남은 학생",
     "period": "2027년 3월 ~ 12월, 주 2~3회 총 6시간 청소년 교육봉사",
     "deadline": "2027-01-07T23:59:00+09:00",
-    "source": "https://www.value-jump.org",
+    "source": "https://www.value-jump.org/landing",
     "sourceLabel": "지원하러 가기"
   },
   {
@@ -83,8 +83,8 @@
     "requirement": "2027년 1학기 재학 예정, 직전 학기 3.5/4.5 이상, 학과장·지도교수 추천서 필요 (신입생·2월 졸업예정자 제외)",
     "period": "1월 8일 17시까지 추천서도 도착해야 해요 · PC로만 지원 · 발표 2월 10일",
     "deadline": "2027-01-08T17:00:00+09:00",
-    "source": "https://linkareer.com/activity/366054",
-    "sourceLabel": "공고 보고 지원하기",
+    "source": "https://www.emons.co.kr/introduce/introduce07.php",
+    "sourceLabel": "지원하러 가기",
     "docs": [
       "교수님께 추천서 부탁하기",
       "성장계획서 쓰기 (PDF, 10장 이내)",
@@ -116,8 +116,8 @@
     "requirement": "서울 소재 4년제 대학 2학년 진학 예정, 2027년 가 구간 이하 또는 2026년 2학기 2구간 이하",
     "period": "졸업까지 최대 3년, 고등학생 멘토링 주 1회 2시간",
     "deadline": "2027-01-20T15:00:00+09:00",
-    "source": "https://www.mju.ac.kr/mjukr/259/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGbWp1a3IlMkYxNDUlMkYyMzgyNDYlMkZhcnRjbFZpZXcuZG8lM0Y%3D",
-    "sourceLabel": "공고 보기",
+    "source": "https://www.kochon.org/Scholarship",
+    "sourceLabel": "재단에서 지원하기",
     "docs": [
       "가족관계증명서 (부모 명의)",
       "성적증명서 (2026년 2학기 포함)",

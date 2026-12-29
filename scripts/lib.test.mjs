@@ -59,3 +59,11 @@ test('빼기로 한 기관은 목록에 넣지 않는다', () => {
   const items = convert([{ ...base, 운영기관명: '박신양FUN장학회' }, { ...base, 운영기관명: '가재단' }], '2027-01-01');
   assert.deepEqual(items.map((i) => i.organization), ['가재단']);
 });
+
+test('해당없음과 기관확인필요는 비운다', () => {
+  const [item] = convert(
+    [{ 상품명: '장학', 모집종료일: '2027-01-31', 성적기준: '해당없음', '특정자격 상세내용': '※ 기관확인필요', '지역거주여부 상세내용': '○ 영주시 거주※ 자세한 사항은 첨부파일 또는 홈페이지 참고' }],
+    '2027-01-01',
+  );
+  assert.deepEqual([item.grade, item.qualification, item.region], ['', '', '○ 영주시 거주']);
+});
