@@ -373,7 +373,7 @@ function ActivityTab() {
 
   return (
     <>
-      <div className="choices">
+      <div className="choices views">
         {(
           [
             ['activity', '장학 활동'],

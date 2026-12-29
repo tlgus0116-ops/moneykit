@@ -58,3 +58,4 @@ section > h1 { margin-bottom: 4px; }
 button:focus:not(:focus-visible) { outline: none; }
 .fields { display: flex; flex-direction: column; gap: 4px; }
 .fields > :not(.check):not(.demo-field):not(.field) { margin: 0 -20px; }
+.choices.views { margin-bottom: 16px; }
