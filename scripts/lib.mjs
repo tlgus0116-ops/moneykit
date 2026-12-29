@@ -65,7 +65,7 @@ function toDate(value) {
 }
 
 function toUrl(value) {
-  const url = value.split(/\s/)[0] ?? '';
+  const url = (value.split(/\s/)[0] ?? '').replace(/\.do(?=[A-Za-z]\w*=)/, '.do?');
   if (/^https?:\/\//i.test(url)) return url;
   return /^www\./i.test(url) ? `https://${url}` : '';
 }
@@ -75,6 +75,7 @@ export function convert(records, today) {
     throw new Error('열 이름을 찾지 못했어요. 원본 파일 형식을 확인해 주세요.');
   }
   return records
+    .filter((record) => pick(record, '상품구분') !== '학자금')
     .map((record) => {
       const item = Object.fromEntries(Object.entries(FIELDS).map(([key, column]) => [key, pick(record, column)]));
       return { ...item, start: toDate(item.start), end: toDate(item.end), url: toUrl(item.url) };

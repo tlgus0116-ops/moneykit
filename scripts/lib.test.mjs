@@ -23,3 +23,22 @@ test('대외활동 파일 형식', () => {
   }
   assert.equal(new Set(list.map((i) => i.id)).size, list.length);
 });
+
+test('대출 상품은 빼고 물음표가 빠진 링크는 고친다', () => {
+  const base = { 모집종료일: '2027-01-31' };
+  const items = convert(
+    [
+      { ...base, 상품명: '대출', 상품구분: '학자금', '홈페이지 주소': '' },
+      { ...base, 상품명: '장학', 상품구분: '장학금', '홈페이지 주소': 'https://a.kr/x.dopg=1&n=2' },
+      { ...base, 상품명: '정상', 상품구분: '장학금', '홈페이지 주소': 'https://a.kr/index.do' },
+    ],
+    '2027-01-01',
+  );
+  assert.deepEqual(
+    items.map((i) => [i.name, i.url]),
+    [
+      ['장학', 'https://a.kr/x.do?pg=1&n=2'],
+      ['정상', 'https://a.kr/index.do'],
+    ],
+  );
+});
