@@ -2,26 +2,26 @@ import { Button, Checkbox, TextField } from '@toss/tds-mobile';
 import { useEffect, useState } from 'react';
 import { ACTIVITIES, type Activity } from './activities';
 import { BAND_LIMITS, LIMITS_URL, SIMULATOR_URL, bandFromIncome } from './band';
-import { BASIS_DATE, SCHOLARSHIPS } from './data';
+import { APPLY_DEADLINE, BASIS_DATE, SCHOLARSHIPS, type Scholarship } from './data';
 import { deadlineLabel, expiryDate, formatDeadline } from './date';
-import { evaluate, isComplete, isNumberIn, type Profile, type State } from './match';
+import { evaluate, isComplete, isNumberIn, type Profile, type Result, type State } from './match';
 import { ACTIVITY_PATH, NOTICE_PATH, useRemote, type NoticeFile } from './remote';
 import { EMPTY_SAVED, load, openLink, save, type Saved } from './storage';
 
 type Tab = 'profile' | 'result' | 'notice' | 'activity' | 'docs';
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'profile', label: '내 정보' },
-  { id: 'result', label: '진단' },
-  { id: 'notice', label: '공고' },
-  { id: 'activity', label: '대외활동' },
-  { id: 'docs', label: '서류' },
+const TABS: { id: Tab; label: string; title: string; icon: string }[] = [
+  { id: 'profile', label: '내 정보', title: '내가 받을 수 있는\n장학금 찾기', icon: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' },
+  { id: 'result', label: '결과', title: '', icon: 'M5 6h14M5 12h14M5 18h9' },
+  { id: 'notice', label: '공고', title: '장학 공고', icon: 'M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.7z' },
+  { id: 'activity', label: '대외활동', title: '활동하고 받는\n장학금', icon: 'M9 7V5h6v2M4 7h16v12H4zM4 13h16' },
+  { id: 'docs', label: '서류', title: '서류와 마감일', icon: 'M6 3h8l4 4v14H6zM9 13h6M9 17h6' },
 ];
 
 const STATE_LABEL: Record<State, string> = {
-  pass: '조건 충족',
+  pass: '대상 예상',
   unknown: '확인 필요',
-  fail: '조건 부족',
+  fail: '대상 아님',
 };
 
 const ORDER: Record<State, number> = { pass: 0, unknown: 1, fail: 2 };
@@ -82,18 +82,13 @@ export default function App() {
   return (
     <main>
       <header>
-        <h1>장학킥</h1>
-        <p>내가 받을 수 있는 장학금과 마감일을 확인해요</p>
+        <span className="brand">장학킥</span>
+        {tab !== 'result' && <h1>{TABS.find((t) => t.id === tab)?.title}</h1>}
       </header>
-      <nav>
-        {TABS.map((t) => (
-          <button key={t.id} type="button" aria-current={tab === t.id} onClick={() => setTab(t.id)}>
-            {t.label}
-          </button>
-        ))}
-      </nav>
       {tab === 'profile' && <ProfileForm profile={profile} update={update} onDone={() => setTab('result')} />}
-      {tab === 'result' && <Results profile={profile} goProfile={() => setTab('profile')} />}
+      {tab === 'result' && (
+        <Results profile={profile} goProfile={() => setTab('profile')} goDocs={() => setTab('docs')} />
+      )}
       {tab === 'notice' && <Notices />}
       {tab === 'activity' && <Activities />}
       {tab === 'docs' && <Documents saved={saved} setSaved={setSaved} />}
@@ -101,6 +96,16 @@ export default function App() {
         {BASIS_DATE}에 확인한 공고 기준의 참고용 결과예요. 최종 선발은 한국장학재단과 소속 대학의 심사에 따라요. 입력한
         정보는 이 기기에만 저장돼요.
       </footer>
+      <nav>
+        {TABS.map((t) => (
+          <button key={t.id} type="button" aria-current={tab === t.id} onClick={() => setTab(t.id)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={t.icon} />
+            </svg>
+            {t.label}
+          </button>
+        ))}
+      </nav>
     </main>
   );
 }
@@ -111,8 +116,22 @@ function ProfileForm(props: { profile: Profile; update: (patch: Partial<Profile>
   const creditsError = profile.credits !== '' && !isNumberIn(profile.credits, 0, 30);
   const scoreError = profile.score !== '' && !isNumberIn(profile.score, 0, 100);
 
+  const answered = [
+    profile.enrollment === 'first' ||
+      (enrolled && isNumberIn(profile.score, 0, 100) && (profile.lastTerm || isNumberIn(profile.credits, 0, 30))),
+    profile.band !== '',
+    profile.distance !== '',
+    profile.unmarried !== '',
+  ].filter(Boolean).length;
+
   return (
     <section>
+      <div className="progress">
+        <div className="bar">
+          <i style={{ width: `${answered * 25}%` }} />
+        </div>
+        <span>{answered === 4 ? '다 입력했어요' : `4개 중 ${answered}개 입력했어요`}</span>
+      </div>
       <Choices
         title="2027년 1학기에 나는"
         value={profile.enrollment}
@@ -123,7 +142,7 @@ function ProfileForm(props: { profile: Profile; update: (patch: Partial<Profile>
         onChange={(enrollment) => update({ enrollment })}
       />
       {enrolled && (
-        <>
+        <div className="fields">
           <TextField
             variant="box"
             label="직전 학기 이수 학점"
@@ -150,7 +169,7 @@ function ProfileForm(props: { profile: Profile; update: (patch: Partial<Profile>
             <Checkbox.Line checked={profile.lastTerm} onCheckedChange={(lastTerm) => update({ lastTerm })} />
             <span>졸업학기이거나 초과학기예요</span>
           </label>
-        </>
+        </div>
       )}
       <Choices
         title="학자금 지원구간"
@@ -186,8 +205,8 @@ function ProfileForm(props: { profile: Profile; update: (patch: Partial<Profile>
         ]}
         onChange={(unmarried) => update({ unmarried })}
       />
-      <Button display="full" disabled={!isComplete(profile)} onClick={props.onDone}>
-        내 장학금 확인하기
+      <Button display="block" disabled={!isComplete(profile)} onClick={props.onDone}>
+        {isComplete(profile) ? '결과 보기' : `${4 - answered}개만 더 알려주세요`}
       </Button>
     </section>
   );
@@ -211,7 +230,7 @@ function BandFinder(props: { onApply: (band: Profile['band']) => void }) {
             1. 한국장학재단 모의계산에서 2027년 기준 월 소득인정액을 구해요. 월급이 아니라 소득과 재산을 합쳐 환산한
             금액이에요.
           </p>
-          <Button display="full" variant="weak" size="medium" onClick={() => void openLink(SIMULATOR_URL)}>
+          <Button display="block" variant="weak" size="medium" onClick={() => void openLink(SIMULATOR_URL)}>
             소득인정액 모의계산 열기
           </Button>
           <p className="summary">2. 나온 금액을 입력하면 예상 구간을 알려드려요.</p>
@@ -229,7 +248,7 @@ function BandFinder(props: { onApply: (band: Profile['band']) => void }) {
           {found && (
             <>
               <p className="amount">예상 {found.label} 구간</p>
-              <Button display="full" size="medium" onClick={() => props.onApply(found.band)}>
+              <Button display="block" size="medium" onClick={() => props.onApply(found.band)}>
                 내 정보에 적용하기
               </Button>
             </>
@@ -252,7 +271,7 @@ function BandFinder(props: { onApply: (band: Profile['band']) => void }) {
             2027년 기준이에요. 기초·차상위는 수급 자격으로 확인해요. 확정 구간은 장학금 신청 후 한국장학재단에서 조회할
             수 있어요.
           </p>
-          <Button display="full" variant="weak" size="medium" onClick={() => void openLink(LIMITS_URL)}>
+          <Button display="block" variant="weak" size="medium" onClick={() => void openLink(LIMITS_URL)}>
             공식 경곗값 확인하기
           </Button>
         </>
@@ -321,14 +340,14 @@ function Notices() {
               ),
           )}
           {n.url && (
-            <Button display="full" variant="weak" size="medium" onClick={() => void openLink(n.url)}>
+            <Button display="block" variant="weak" size="medium" onClick={() => void openLink(n.url)}>
               홈페이지에서 확인
             </Button>
           )}
         </article>
       ))}
       {matched.length > count && (
-        <Button display="full" variant="weak" onClick={() => setCount(count + 20)}>
+        <Button display="block" variant="weak" onClick={() => setCount(count + 20)}>
           더 보기
         </Button>
       )}
@@ -358,7 +377,7 @@ function Activities() {
           <p className="amount">{a.reward}</p>
           <p className="summary">{a.requirement}</p>
           <p className="summary">{a.period}</p>
-          <Button display="full" variant="weak" size="medium" onClick={() => void openLink(a.source)}>
+          <Button display="block" variant="weak" size="medium" onClick={() => void openLink(a.source)}>
             {a.sourceLabel}
           </Button>
         </article>
@@ -367,12 +386,20 @@ function Activities() {
   );
 }
 
-function Results(props: { profile: Profile; goProfile: () => void }) {
+function deadlineSentence(deadline: string): string {
+  const label = deadlineLabel(deadline);
+  if (label === '마감') return '1차 신청이 마감됐어요';
+  if (label === 'D-DAY') return '오늘 18시에 신청이 마감돼요';
+  return `신청 마감까지 ${label.slice(2)}일 · ${formatDeadline(deadline)}`;
+}
+
+function Results(props: { profile: Profile; goProfile: () => void; goDocs: () => void }) {
   if (!isComplete(props.profile)) {
     return (
       <section>
-        <p className="empty">내 정보를 모두 입력하면 결과를 볼 수 있어요.</p>
-        <Button display="full" onClick={props.goProfile}>
+        <h1>아직 결과가 없어요</h1>
+        <p className="summary">내 정보를 모두 입력하면 결과를 볼 수 있어요.</p>
+        <Button display="block" onClick={props.goProfile}>
           입력하러 가기
         </Button>
       </section>
@@ -382,17 +409,47 @@ function Results(props: { profile: Profile; goProfile: () => void }) {
   const results = SCHOLARSHIPS.map((s) => ({ scholarship: s, result: evaluate(s.id, props.profile) })).sort(
     (a, b) => ORDER[a.result.state] - ORDER[b.result.state],
   );
+  const count = (state: State) => results.filter((r) => r.result.state === state).length;
+  const pass = count('pass');
+  const unknown = count('unknown');
 
   return (
     <section>
+      <h1>
+        {pass > 0
+          ? `받을 수 있는 장학금이\n${pass}개 있어요`
+          : unknown > 0
+            ? `확인이 필요한 장학금이\n${unknown}개 있어요`
+            : '지금 조건에 맞는\n장학금이 없어요'}
+      </h1>
+      <p className="deadline">{deadlineSentence(APPLY_DEADLINE)}</p>
       {results.map(({ scholarship, result }) => (
-        <article key={scholarship.id} className="card">
-          <div className="row">
-            <h2>{scholarship.name}</h2>
-            <span className={`badge ${result.state}`}>{STATE_LABEL[result.state]}</span>
-          </div>
-          <p className="summary">{scholarship.summary}</p>
-          {result.amount && result.state !== 'fail' && <p className="amount">{result.amount}</p>}
+        <ResultCard key={scholarship.id} scholarship={scholarship} result={result} />
+      ))}
+      <Button display="block" onClick={props.goDocs}>
+        서류 챙기러 가기
+      </Button>
+    </section>
+  );
+}
+
+function ResultCard({ scholarship, result }: { scholarship: Scholarship; result: Result }) {
+  const [open, setOpen] = useState(false);
+  const failed = result.checks.find((c) => c.state === 'fail');
+  const description = failed ? failed.detail : (result.amount ?? scholarship.summary);
+
+  return (
+    <article className="card">
+      <button type="button" className="result" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="row">
+          <strong>{scholarship.name}</strong>
+          <span className={`badge ${result.state}`}>{STATE_LABEL[result.state]}</span>
+        </span>
+        <span className="summary">{description}</span>
+        <span className="more">{open ? '접기' : '조건 보기'}</span>
+      </button>
+      {open && (
+        <>
           <ul>
             {result.checks.map((c) => (
               <li key={c.label}>
@@ -403,12 +460,12 @@ function Results(props: { profile: Profile; goProfile: () => void }) {
             ))}
           </ul>
           <p className="note">{scholarship.note}</p>
-          <Button display="full" variant="weak" size="medium" onClick={() => void openLink(scholarship.source)}>
+          <Button display="block" variant="weak" size="medium" onClick={() => void openLink(scholarship.source)}>
             한국장학재단 공식 안내
           </Button>
-        </article>
-      ))}
-    </section>
+        </>
+      )}
+    </article>
   );
 }
 
@@ -444,6 +501,9 @@ function Documents(props: { saved: Saved; setSaved: (next: (s: Saved) => Saved) 
             <span className="badge dday">{s.applyDeadline ? deadlineLabel(s.applyDeadline) : '일정 미확인'}</span>
           </div>
           {s.applyDeadline && <p className="summary">신청 {formatDeadline(s.applyDeadline)}까지</p>}
+          <div className="bar">
+            <i style={{ width: `${(s.checklist.filter((c) => saved.done.includes(c.id)).length / s.checklist.length) * 100}%` }} />
+          </div>
           {s.documentDeadline && (
             <p className="summary">
               서류·동의 {formatDeadline(s.documentDeadline)}까지 ({deadlineLabel(s.documentDeadline)})
@@ -482,7 +542,7 @@ function Documents(props: { saved: Saved; setSaved: (next: (s: Saved) => Saved) 
         <TextField variant="box" label="서류 이름" labelOption="sustain" placeholder="예: 주민등록등본" value={name} onChange={(e) => setName(e.target.value)} />
         <TextField variant="box" label="발급일" labelOption="sustain" type="date" value={issued} onChange={(e) => setIssued(e.target.value)} />
         <TextField variant="box" label="유효기간 (일)" labelOption="sustain" inputMode="numeric" placeholder="제출처 기준" value={validDays} onChange={(e) => setValidDays(e.target.value)} />
-        <Button display="full" size="medium" disabled={!canAdd} onClick={add}>
+        <Button display="block" size="medium" disabled={!canAdd} onClick={add}>
           서류 추가하기
         </Button>
       </article>
