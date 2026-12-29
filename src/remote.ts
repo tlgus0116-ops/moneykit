@@ -23,6 +23,7 @@ export interface NoticeFile {
 
 export const NOTICE_PATH = 'public-data/scholarships.json';
 export const ACTIVITY_PATH = 'data/activities.json';
+export const JOB_PATH = 'data/jobs.json';
 
 export type Status = 'loading' | 'fresh' | 'stale';
 

@@ -2,6 +2,7 @@ import { Button, Checkbox, TextField } from '@toss/tds-mobile';
 import { useEffect, useState } from 'react';
 import { ACTIVITIES, type Activity } from './activities';
 import AlarmButton from './alarm';
+import Jobs from './jobs';
 import { BAND_LIMITS, LIMITS_URL, SIMULATOR_URL, bandFromIncome } from './band';
 import { APPLY_DEADLINE, BASIS_DATE, SCHOLARSHIPS, type Scholarship } from './data';
 import { deadlineLabel, expiryDate, formatDeadline } from './date';
@@ -91,7 +92,7 @@ export default function App() {
         <Results profile={profile} goProfile={() => setTab('profile')} goDocs={() => setTab('docs')} />
       )}
       {tab === 'notice' && <Notices />}
-      {tab === 'activity' && <Activities />}
+      {tab === 'activity' && <ActivityTab />}
       {tab === 'docs' && <Documents saved={saved} setSaved={setSaved} />}
       <footer>
         {BASIS_DATE}에 확인한 공고 기준의 참고용 결과예요. 최종 선발은 한국장학재단과 소속 대학의 심사에 따라요. 입력한
@@ -364,6 +365,28 @@ function Notices() {
         </Button>
       )}
     </section>
+  );
+}
+
+function ActivityTab() {
+  const [view, setView] = useState<'activity' | 'job'>('activity');
+
+  return (
+    <>
+      <div className="choices">
+        {(
+          [
+            ['activity', '장학 활동'],
+            ['job', '근로 찾기'],
+          ] as const
+        ).map(([value, label]) => (
+          <button key={value} type="button" className="chip" aria-pressed={view === value} onClick={() => setView(value)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === 'activity' ? <Activities /> : <Jobs />}
+    </>
   );
 }
 
