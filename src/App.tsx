@@ -7,8 +7,9 @@ import { BAND_LIMITS, LIMITS_URL, SIMULATOR_URL, bandFromIncome } from './band';
 import { APPLY_DEADLINE, BASIS_DATE, SCHOLARSHIPS, type Scholarship } from './data';
 import { deadlineLabel, expiryDate, formatDeadline } from './date';
 import { NATIONAL_TIERS, evaluate, hasGpa, isComplete, isNumberIn, type Profile, type Result, type State } from './match';
-import { ACTIVITY_PATH, NOTICE_PATH, useRemote, type NoticeFile } from './remote';
+import { ACTIVITY_PATH, NOTICE_PATH, UPCOMING_PATH, useRemote, type NoticeFile } from './remote';
 import { EMPTY_SAVED, load, openLink, save, type Saved } from './storage';
+import { UPCOMING, type Upcoming } from './upcoming';
 
 type Tab = 'profile' | 'result' | 'notice' | 'activity' | 'docs';
 
@@ -369,7 +370,7 @@ function Notices() {
 }
 
 function ActivityTab() {
-  const [view, setView] = useState<'activity' | 'job'>('activity');
+  const [view, setView] = useState<'activity' | 'upcoming' | 'job'>('activity');
 
   return (
     <>
@@ -377,6 +378,7 @@ function ActivityTab() {
         {(
           [
             ['activity', '장학 활동'],
+            ['upcoming', '모집 예정'],
             ['job', '근로 찾기'],
           ] as const
         ).map(([value, label]) => (
@@ -385,8 +387,45 @@ function ActivityTab() {
           </button>
         ))}
       </div>
-      {view === 'activity' ? <Activities /> : <Jobs />}
+      {view === 'activity' && <Activities />}
+      {view === 'upcoming' && <UpcomingList />}
+      {view === 'job' && <Jobs />}
     </>
+  );
+}
+
+function UpcomingList() {
+  const [list, status] = useRemote<Upcoming[]>(UPCOMING_PATH, UPCOMING, Array.isArray);
+
+  return (
+    <section>
+      <p className="summary">곧 모집할 활동이에요. 시기는 지난 일정으로 예상한 거라 새 공고를 꼭 확인해 주세요.</p>
+      {status === 'stale' && <p className="note">최신 목록을 불러오지 못해 저장된 목록을 보여드려요.</p>}
+      {list.length === 0 && <p className="empty">곧 모집할 활동이 아직 없어요.</p>}
+      {list.map((u) => (
+        <article key={u.id} className="card">
+          <div className="row">
+            <h2>{u.name}</h2>
+            <span className="badge unknown">{u.expected}</span>
+          </div>
+          <p className="summary">{u.host}</p>
+          <p className="amount">{u.reward}</p>
+          <p className="summary">{u.about}</p>
+          <p className="summary">{u.last}</p>
+          <div className="prepare">
+            <strong>미리 준비할 것</strong>
+            <ol>
+              {u.prepare.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+          <Button display="block" variant="weak" size="medium" onClick={() => void openLink(u.source)}>
+            홈페이지에서 확인
+          </Button>
+        </article>
+      ))}
+    </section>
   );
 }
 

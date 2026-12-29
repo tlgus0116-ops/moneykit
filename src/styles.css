@@ -75,3 +75,6 @@ button:focus:not(:focus-visible) { outline: none; }
 .tier em { padding: 2px 8px; border-radius: 8px; background: #fff; color: #1b64da; font-size: 12px; font-style: normal; font-weight: 700; }
 .tier.mine { background: #1b64da; color: #fff; }
 .tier.mine span { color: #fff; }
+.prepare { padding: 14px; border-radius: 12px; background: #f9fafb; font-size: 14px; }
+.prepare ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.prepare li { display: list-item; line-height: 1.5; }

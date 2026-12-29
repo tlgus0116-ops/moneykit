@@ -42,3 +42,14 @@ test('대출 상품은 빼고 물음표가 빠진 링크는 고친다', () => {
     ],
   );
 });
+
+test('모집 예정 파일 형식', () => {
+  const list = JSON.parse(readFileSync('data/upcoming.json', 'utf8'));
+  for (const item of list) {
+    for (const key of ['id', 'name', 'host', 'reward', 'expected', 'last', 'about', 'source']) {
+      assert.ok(item[key], `${item.id}: ${key}`);
+    }
+    assert.ok(Array.isArray(item.prepare) && item.prepare.length > 0, `${item.id}: prepare`);
+  }
+  assert.equal(new Set(list.map((i) => i.id)).size, list.length);
+});

@@ -23,7 +23,7 @@ GitHub Actions(`update-data`)가 매일 오전 6시 17분(한국 시간)에 실�
 1. CSV 업로드: 위 페이지에서 받은 파일을 `data/source`에 올려요. 파일 이름의 날짜(예: `_20261110`)는 그대로 두세요.
 2. API(이 방식은 아직 검증 전이에요): 인증키를 저장소 Settings > Secrets and variables > Actions에 `DATA_GO_KR_KEY`로 등록해요.
 
-대외활동은 `data/activities.json`에 직접 추가해요. 저장하면 앱에 반영돼요.
+모집 중인 대외활동은 `data/activities.json`, 곧 모집할 활동은 `data/upcoming.json`에 직접 추가해요. 저장하면 앱에 반영돼요.
 
 60일 동안 저장소에 변화가 없으면 GitHub가 예약 실행을 꺼요. 그럴 때는 Actions 탭에서 다시 켜 주세요.
 
