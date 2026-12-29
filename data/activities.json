@@ -1,5 +1,27 @@
 [
   {
+    "id": "work-on-campus",
+    "name": "국가근로 교내근로",
+    "host": "한국장학재단 국가근로장학금",
+    "reward": "시간당 10,320원 (2026년 기준)",
+    "requirement": "지원구간 9구간(라) 이하, 직전 학기 70점 이상 (예외 있음)",
+    "period": "2027년 1학기 · 2차 신청은 2월 2일 ~ 3월 16일",
+    "deadline": "2027-01-07T18:00:00+09:00",
+    "source": "https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_04_01",
+    "sourceLabel": "한국장학재단 안내"
+  },
+  {
+    "id": "work-off-campus",
+    "name": "국가근로 교외근로",
+    "host": "한국장학재단 국가근로장학금",
+    "reward": "시간당 12,790원 (2026년 기준)",
+    "requirement": "지원구간 9구간(라) 이하, 직전 학기 70점 이상 (예외 있음)",
+    "period": "2027년 1학기 · 2차 신청은 2월 2일 ~ 3월 16일",
+    "deadline": "2027-01-07T18:00:00+09:00",
+    "source": "https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_04_01",
+    "sourceLabel": "한국장학재단 안내"
+  },
+  {
     "id": "imbank-ambassador",
     "name": "2027 iM대학생홍보대사",
     "host": "iM뱅크",
