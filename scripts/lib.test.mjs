@@ -53,3 +53,9 @@ test('모집 예정 파일 형식', () => {
   }
   assert.equal(new Set(list.map((i) => i.id)).size, list.length);
 });
+
+test('빼기로 한 기관은 목록에 넣지 않는다', () => {
+  const base = { 상품명: '장학생', 모집종료일: '2027-01-31' };
+  const items = convert([{ ...base, 운영기관명: '박신양FUN장학회' }, { ...base, 운영기관명: '가재단' }], '2027-01-01');
+  assert.deepEqual(items.map((i) => i.organization), ['가재단']);
+});

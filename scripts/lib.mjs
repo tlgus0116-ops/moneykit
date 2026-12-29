@@ -12,6 +12,8 @@ const FIELDS = {
   university: '대학구분',
 };
 
+const EXCLUDED = ['박신양FUN장학회'];
+
 export function decode(buffer) {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(buffer).replace(/^\uFEFF/, '');
@@ -80,6 +82,6 @@ export function convert(records, today) {
       const item = Object.fromEntries(Object.entries(FIELDS).map(([key, column]) => [key, pick(record, column)]));
       return { ...item, start: toDate(item.start), end: toDate(item.end), url: toUrl(item.url) };
     })
-    .filter((item) => item.name && item.end >= today)
+    .filter((item) => item.name && item.end >= today && !EXCLUDED.includes(item.organization.replace(/\s/g, '')))
     .sort((a, b) => a.end.localeCompare(b.end) || a.name.localeCompare(b.name, 'ko'));
 }
