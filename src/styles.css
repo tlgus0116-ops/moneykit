@@ -63,3 +63,15 @@ button:focus:not(:focus-visible) { outline: none; }
 .task .check { flex: 1; min-width: 0; }
 .task small { display: block; font-size: 12px; color: #8b95a1; }
 .go { flex: none; border: 0; border-radius: 10px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 700; background: #e8f3ff; color: #3182f6; }
+
+.go { white-space: nowrap; }
+.go.done { background: #f2f4f6; color: #4e5968; }
+.tiers { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid #f2f4f6; font-size: 15px; }
+.tiers > .row { padding-bottom: 6px; }
+.tiers > p { padding-top: 8px; font-size: 13px; }
+.tier { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px; }
+.tier span { font-size: 13px; color: #6b7684; }
+.tier b { margin-left: auto; }
+.tier em { padding: 2px 8px; border-radius: 8px; background: #fff; color: #1b64da; font-size: 12px; font-style: normal; font-weight: 700; }
+.tier.mine { background: #1b64da; color: #fff; }
+.tier.mine span { color: #fff; }

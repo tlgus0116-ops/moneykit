@@ -6,7 +6,7 @@ import Jobs from './jobs';
 import { BAND_LIMITS, LIMITS_URL, SIMULATOR_URL, bandFromIncome } from './band';
 import { APPLY_DEADLINE, BASIS_DATE, SCHOLARSHIPS, type Scholarship } from './data';
 import { deadlineLabel, expiryDate, formatDeadline } from './date';
-import { evaluate, hasGpa, isComplete, isNumberIn, type Profile, type Result, type State } from './match';
+import { NATIONAL_TIERS, evaluate, hasGpa, isComplete, isNumberIn, type Profile, type Result, type State } from './match';
 import { ACTIVITY_PATH, NOTICE_PATH, useRemote, type NoticeFile } from './remote';
 import { EMPTY_SAVED, load, openLink, save, type Saved } from './storage';
 
@@ -472,7 +472,7 @@ function Results(props: { profile: Profile; goProfile: () => void; goDocs: () =>
       </h1>
       <p className="deadline">{deadlineSentence(APPLY_DEADLINE)}</p>
       {results.map(({ scholarship, result }) => (
-        <ResultCard key={scholarship.id} scholarship={scholarship} result={result} />
+        <ResultCard key={scholarship.id} scholarship={scholarship} result={result} band={props.profile.band} />
       ))}
       <Button display="block" onClick={props.goDocs}>
         서류 챙기러 가기
@@ -481,7 +481,49 @@ function Results(props: { profile: Profile; goProfile: () => void; goDocs: () =>
   );
 }
 
-function ResultCard({ scholarship, result }: { scholarship: Scholarship; result: Result }) {
+function NationalTiers({ band }: { band: Profile['band'] }) {
+  return (
+    <div className="tiers">
+      <div className="row">
+        <strong>구간별 금액</strong>
+        <span className="summary">한 학기 최대</span>
+      </div>
+      {NATIONAL_TIERS.map((t) => (
+        <div key={t.name} className={t.band === band ? 'tier mine' : 'tier'}>
+          <strong>{t.name}</strong>
+          {t.label && <span>{t.label}</span>}
+          {t.band === band && <em>내 구간</em>}
+          <b>{t.amount}</b>
+        </div>
+      ))}
+      <p className="summary">
+        가·나·다·라는 2027년부터 쓰는 새 구간 이름이에요. 10구간(마)은 대상이 아니에요. 금액은 바뀔 수 있고 등록금보다 많이 받을 수는 없어요. 다자녀 가구는 금액이 달라요.
+      </p>
+    </div>
+  );
+}
+
+function WorkPay() {
+  return (
+    <div className="tiers">
+      <div className="row">
+        <strong>시급</strong>
+        <span className="summary">2026년 기준</span>
+      </div>
+      <div className="tier">
+        <strong>교내근로</strong>
+        <b>10,320원</b>
+      </div>
+      <div className="tier">
+        <strong>교외근로</strong>
+        <b>12,790원</b>
+      </div>
+      <p className="summary">구간과 상관없이 시급은 같고, 일한 시간만큼 받아요. 2027년 시급은 바뀔 수 있어요.</p>
+    </div>
+  );
+}
+
+function ResultCard({ scholarship, result, band }: { scholarship: Scholarship; result: Result; band: Profile['band'] }) {
   const [open, setOpen] = useState(false);
   const failed = result.checks.find((c) => c.state === 'fail');
   const description = failed ? failed.detail : (result.amount ?? scholarship.summary);
@@ -498,6 +540,8 @@ function ResultCard({ scholarship, result }: { scholarship: Scholarship; result:
       </button>
       {open && (
         <>
+          {scholarship.id === 'national' && <NationalTiers band={band} />}
+          {scholarship.id === 'work' && <WorkPay />}
           <ul>
             {result.checks.map((c) => (
               <li key={c.label}>
@@ -570,8 +614,8 @@ function Documents(props: { saved: Saved; setSaved: (next: (s: Saved) => Saved) 
                 </span>
               </label>
               {item.url && (
-                <button type="button" className="go" aria-label={`${item.label} 페이지로 이동`} onClick={() => void openLink(item.url!)}>
-                  이동
+                <button type="button" className={saved.done.includes(item.id) ? 'go done' : 'go'} aria-label={`${item.label} 페이지로 이동`} onClick={() => void openLink(item.url!)}>
+                  {(saved.done.includes(item.id) ? item.goDone : item.go) ?? '이동'} ›
                 </button>
               )}
             </div>

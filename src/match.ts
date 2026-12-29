@@ -42,13 +42,25 @@ export interface Result {
 
 const ELIGIBLE_BANDS: Band[] = ['basic', 'ga', 'na', 'da', 'ra'];
 
-const NATIONAL_AMOUNT: Partial<Record<Band, string>> = {
-  basic: '등록금 필수경비 전액',
-  ga: '학기당 최대 300만 원',
-  na: '학기당 최대 220만 원',
-  da: '학기당 최대 180만 원',
-  ra: '학기당 최대 50만 원',
-};
+export const NATIONAL_TIERS: { name: string; band: Band; label: string; amount: string }[] = [
+  { name: '기초·차상위', band: 'basic', label: '', amount: '등록금 전액' },
+  { name: '1구간', band: 'ga', label: '가', amount: '300만 원' },
+  { name: '2구간', band: 'ga', label: '가', amount: '300만 원' },
+  { name: '3구간', band: 'ga', label: '가', amount: '300만 원' },
+  { name: '4구간', band: 'na', label: '나', amount: '220만 원' },
+  { name: '5구간', band: 'na', label: '나', amount: '220만 원' },
+  { name: '6구간', band: 'na', label: '나', amount: '220만 원' },
+  { name: '7구간', band: 'da', label: '다', amount: '180만 원' },
+  { name: '8구간', band: 'da', label: '다', amount: '180만 원' },
+  { name: '9구간', band: 'ra', label: '라', amount: '50만 원' },
+];
+
+function nationalAmount(band: Band): string | null {
+  if (band === 'ma') return null;
+  if (band === 'basic') return '내 구간 등록금 전액';
+  const tier = NATIONAL_TIERS.find((t) => t.band === band);
+  return tier ? `내 구간 최대 ${tier.amount} (한 학기)` : '학기당 최대 300만 원';
+}
 
 export function isComplete(p: Profile): boolean {
   if (!p.enrollment || !p.band || !p.distance || !p.unmarried) return false;
@@ -123,7 +135,7 @@ export function evaluate(id: ScholarshipId, p: Profile): Result {
 
   if (id === 'national') {
     checks = [incomeCheck(p.band), creditCheck(p), nationalScoreCheck(p)];
-    amount = NATIONAL_AMOUNT[p.band] ?? null;
+    amount = nationalAmount(p.band);
   } else if (id === 'work') {
     checks = [
       incomeCheck(p.band),

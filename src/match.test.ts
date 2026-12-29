@@ -65,3 +65,11 @@ test('지원구간 경계', () => {
   assert.equal(bandFromIncome(20_789_655).band, 'ra');
   assert.equal(bandFromIncome(20_789_656).band, 'ma');
 });
+
+test('내 구간 금액', () => {
+  assert.equal(evaluate('national', { ...base, band: 'ga' }).amount, '내 구간 최대 300만 원 (한 학기)');
+  assert.equal(evaluate('national', { ...base, band: 'ra' }).amount, '내 구간 최대 50만 원 (한 학기)');
+  assert.equal(evaluate('national', { ...base, band: 'basic' }).amount, '내 구간 등록금 전액');
+  assert.equal(evaluate('national', { ...base, band: 'unknown' }).amount, '학기당 최대 300만 원');
+  assert.equal(evaluate('national', { ...base, band: 'ma' }).amount, null);
+});
