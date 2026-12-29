@@ -140,7 +140,7 @@ export default function App() {
         />
       )}
       {tab === 'result' && (
-        <Results profile={profile} goProfile={openWizard} goDocs={() => setTab('docs')} />
+        <Results profile={profile} goProfile={openWizard} goDocs={() => setTab('docs')} goNotice={() => setTab('notice')} goActivity={() => setTab('activity')} />
       )}
       {tab === 'notice' && <Notices />}
       {tab === 'activity' && <ActivityTab saved={saved} setSaved={setSaved} goDocs={() => setTab('docs')} />}
@@ -758,7 +758,32 @@ function deadlineSentence(deadline: string): string {
   return `신청 마감까지 ${label.slice(2)}일 · ${formatDeadline(deadline)}`;
 }
 
-function Results(props: { profile: Profile; goProfile: () => void; goDocs: () => void }) {
+function MoreLinks(props: { goNotice: () => void; goActivity: () => void }) {
+  const [activities] = useRemote<Activity[]>(ACTIVITY_PATH, ACTIVITIES, Array.isArray);
+  const now = Date.now();
+  const recruiting = activities.filter((a) => a.deadline !== null && now <= Date.parse(a.deadline)).length;
+
+  return (
+    <div className="card list">
+      <button type="button" className="answer" onClick={props.goNotice}>
+        <span>
+          <strong>다른 장학금 공고</strong>
+          <small>학교·지역·재단 장학금 찾기</small>
+        </span>
+        <em>보러 가기 ›</em>
+      </button>
+      <button type="button" className="answer" onClick={props.goActivity}>
+        <span>
+          <strong>대외활동·봉사</strong>
+          <small>{recruiting > 0 ? `지금 ${recruiting}개 모집 중` : '모집 예정 활동 확인하기'}</small>
+        </span>
+        <em>보러 가기 ›</em>
+      </button>
+    </div>
+  );
+}
+
+function Results(props: { profile: Profile; goProfile: () => void; goDocs: () => void; goNotice: () => void; goActivity: () => void }) {
   const [openId, setOpenId] = useState('');
 
   if (!isComplete(props.profile)) {
@@ -796,6 +821,8 @@ function Results(props: { profile: Profile; goProfile: () => void; goDocs: () =>
       <Button display="block" onClick={props.goDocs}>
         서류 챙기러 가기
       </Button>
+      <h2 className="docs-title">더 찾아보기</h2>
+      <MoreLinks goNotice={props.goNotice} goActivity={props.goActivity} />
       <PartnerCard />
     </section>
   );
