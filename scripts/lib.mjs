@@ -94,5 +94,14 @@ export function convert(records, today) {
       return { ...item, start: toDate(item.start), end: toDate(item.end), url: toUrl(item.url) };
     })
     .filter((item) => item.name && item.end >= today && !EXCLUDED.includes(item.organization.replace(/\s/g, '')))
-    .sort((a, b) => a.end.localeCompare(b.end) || a.name.localeCompare(b.name, 'ko'));
+    .sort(byEnd);
+}
+
+const byEnd = (a, b) => a.end.localeCompare(b.end) || a.name.localeCompare(b.name, 'ko');
+
+export function merge(items, extra, today) {
+  const keyOf = (item) => `${item.organization}|${item.name}`.replace(/\s/g, '');
+  const picked = extra.filter((item) => item.end >= today);
+  const keys = new Set(picked.map(keyOf));
+  return [...items.filter((item) => !keys.has(keyOf(item))), ...picked].sort(byEnd);
 }

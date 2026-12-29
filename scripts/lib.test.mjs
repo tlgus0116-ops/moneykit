@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { convert, parseCsv } from './lib.mjs';
+import { convert, merge, parseCsv } from './lib.mjs';
 
 test('CSV의 따옴표, 줄바꿈, 마감 지난 공고 처리', () => {
   const csv = '운영기관명,상품명,지원내역 상세내용,홈페이지 주소,모집시작일,모집종료일\r\n' +
@@ -66,4 +66,26 @@ test('해당없음과 기관확인필요는 비운다', () => {
     '2027-01-01',
   );
   assert.deepEqual([item.grade, item.qualification, item.region], ['', '', '○ 영주시 거주']);
+});
+
+test('직접 고른 장학금은 갱신해도 남고 마감되면 빠진다', () => {
+  const item = (organization, name, end) => ({ organization, name, end });
+  const items = merge(
+    [item('가재단', '장학', '2027-02-28')],
+    [item('나재단', '장학', '2027-01-31'), item('다재단', '장학', '2026-12-31'), item('가 재단', '장학', '2027-01-15')],
+    '2027-01-01',
+  );
+  assert.deepEqual(items.map((i) => [i.organization, i.end]), [['가 재단', '2027-01-15'], ['나재단', '2027-01-31']]);
+});
+
+test('직접 고른 장학금 파일 형식', () => {
+  const list = JSON.parse(readFileSync('data/scholarships.json', 'utf8'));
+  for (const item of list) {
+    for (const key of ['organization', 'name', 'grade', 'income', 'support', 'qualification', 'region', 'url', 'start', 'end', 'university']) {
+      assert.equal(typeof item[key], 'string', `${item.name}: ${key}`);
+    }
+    assert.ok(item.name && item.organization && item.support, item.name);
+    assert.match(item.end, /^\d{4}-\d{2}-\d{2}$/, item.name);
+    assert.match(item.url, /^https?:\/\//, item.name);
+  }
 });

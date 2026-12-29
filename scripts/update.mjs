@@ -1,8 +1,9 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { convert, decode, parseCsv } from './lib.mjs';
+import { convert, decode, merge, parseCsv } from './lib.mjs';
 
 const DATASET = '15028252';
 const OUTPUT = 'public-data/scholarships.json';
+const EXTRA = 'data/scholarships.json';
 const SOURCE_DIR = 'data/source';
 
 async function getJson(url) {
@@ -56,7 +57,8 @@ const source = await load();
 if (!source) {
   console.warn('::warning::원본이 없어요. data/source에 CSV를 올리거나 DATA_GO_KR_KEY를 등록해 주세요.');
 } else {
-  const items = convert(source.records, today);
+  const extra = JSON.parse(await readFile(EXTRA, 'utf8'));
+  const items = merge(convert(source.records, today), extra, today);
   const next = `${JSON.stringify({ sourceVersion: source.version, items }, null, 1)}\n`;
   const previous = await readFile(OUTPUT, 'utf8').catch(() => '');
   if (next !== previous) await writeFile(OUTPUT, next);
