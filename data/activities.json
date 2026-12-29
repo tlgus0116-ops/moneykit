@@ -8,7 +8,7 @@
     "period": "2027년 1학기 · 2차 신청은 2월 2일 ~ 3월 16일",
     "deadline": "2027-01-07T18:00:00+09:00",
     "source": "https://www.kosaf.go.kr/ko/main.do",
-    "sourceLabel": "한국장학재단에서 신청하기"
+    "sourceLabel": "지원하러 가기"
   },
   {
     "id": "work-off-campus",
@@ -19,7 +19,7 @@
     "period": "2027년 1학기 · 2차 신청은 2월 2일 ~ 3월 16일",
     "deadline": "2027-01-07T18:00:00+09:00",
     "source": "https://www.kosaf.go.kr/ko/main.do",
-    "sourceLabel": "한국장학재단에서 신청하기"
+    "sourceLabel": "지원하러 가기"
   },
   {
     "id": "imbank-ambassador",
@@ -30,7 +30,7 @@
     "period": "2027년 3월 ~ 10월",
     "deadline": "2027-01-10T17:00:00+09:00",
     "source": "https://www.imbank.co.kr",
-    "sourceLabel": "iM뱅크 새소식에서 지원서 받기"
+    "sourceLabel": "지원하러 가기"
   },
   {
     "id": "culture-mentoring",
@@ -41,7 +41,7 @@
     "period": "2026년 3월 ~ 2027년 2월 (일정은 학교마다 달라요)",
     "deadline": null,
     "source": "https://www.kosaf.go.kr/ko/main.do",
-    "sourceLabel": "한국장학재단에서 신청하기"
+    "sourceLabel": "지원하러 가기"
   },
   {
     "id": "talent-camp-34",
@@ -52,7 +52,7 @@
     "period": "2026년 12월 ~ 2027년 2월 (모집 일정은 학교마다 달라요)",
     "deadline": null,
     "source": "https://www.kosaf.go.kr/ko/main.do",
-    "sourceLabel": "한국장학재단에서 신청하기"
+    "sourceLabel": "지원하러 가기"
   },
   {
     "id": "youth-edu",
@@ -63,7 +63,7 @@
     "period": "2026년 3월 ~ 2027년 2월 (일정은 학교마다 달라요)",
     "deadline": null,
     "source": "https://www.kosaf.go.kr/ko/main.do",
-    "sourceLabel": "한국장학재단에서 신청하기"
+    "sourceLabel": "지원하러 가기"
   },
   {
     "id": "dreamclass",
@@ -74,17 +74,6 @@
     "period": "2027년 3월 ~ 2028년 2월",
     "deadline": "2026-12-21T22:00:00+09:00",
     "source": "https://www.dreamclass.org",
-    "sourceLabel": "드림클래스 홈페이지"
-  },
-  {
-    "id": "einstein",
-    "name": "한수원 아인슈타인클래스 18기",
-    "host": "한국수력원자력",
-    "reward": "300만 원, 숙식 제공",
-    "requirement": "평점 4.5 만점에 3.0 이상",
-    "period": "겨울방학 멘토링 캠프",
-    "deadline": "2026-12-21T23:59:00+09:00",
-    "source": "https://www.hanibnews.com/news/articleView.html?idxno=1832",
-    "sourceLabel": "관련 기사"
+    "sourceLabel": "드림클래스 홈페이지 가기"
   }
 ]
