@@ -60,6 +60,7 @@ button:focus:not(:focus-visible) { outline: none; }
 .fields > :not(.check):not(.demo-field):not(.field) { margin: 0 -20px; }
 .choices.views { margin-bottom: 16px; }
 .task { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.task .check { flex: 1; min-width: 0; }
+.task .check { flex: 1; min-width: 0; justify-content: space-between; }
+.go-space { flex: none; width: 53px; }
 .task small { display: block; font-size: 12px; color: #8b95a1; }
 .go { flex: none; border: 0; border-radius: 10px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 700; background: #e8f3ff; color: #3182f6; }

@@ -562,18 +562,20 @@ function Documents(props: { saved: Saved; setSaved: (next: (s: Saved) => Saved) 
           </p>
           {s.checklist.map((item) => (
             <div key={item.id} className="task">
+              {item.url ? (
+                <button type="button" className="go" aria-label={`${item.label} 페이지로 이동`} onClick={() => void openLink(item.url!)}>
+                  이동
+                </button>
+              ) : (
+                <span className="go-space" />
+              )}
               <label className="check">
-                <Checkbox.Line checked={saved.done.includes(item.id)} onCheckedChange={(v) => toggle(item.id, v)} />
                 <span>
                   {item.label}
                   {item.where && <small>{item.where}</small>}
                 </span>
+                <Checkbox.Line checked={saved.done.includes(item.id)} onCheckedChange={(v) => toggle(item.id, v)} />
               </label>
-              {item.url && (
-                <button type="button" className="go" aria-label={`${item.label} 페이지로 이동`} onClick={() => void openLink(item.url!)}>
-                  이동
-                </button>
-              )}
             </div>
           ))}
         </article>
