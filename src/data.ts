@@ -14,8 +14,13 @@ export interface Scholarship {
   documentDeadline: string | null;
   source: string;
   note: string;
-  checklist: { id: string; label: string }[];
+  checklist: { id: string; label: string; url?: string; where?: string }[];
 }
+
+const KOSAF = 'https://www.kosaf.go.kr/ko/main.do';
+
+const CONSENT =
+  'https://portal.kosaf.go.kr/jsp/pt/makeEncData.jsp?forwardOnlyFlag=Y&forwardPage=pt/jh/requestscholar/fmlyInfoAgmt/PTJHFmlyInfoAgmt_01M&ignoreSession=Y';
 
 export const SCHOLARSHIPS: Scholarship[] = [
   {
@@ -27,9 +32,9 @@ export const SCHOLARSHIPS: Scholarship[] = [
     source: 'https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_01_01&tab=1',
     note: '장애인·자립준비청년 등은 성적 기준 예외가 있어요. 지원 대상 대학인지도 확인해 주세요.',
     checklist: [
-      { id: 'national-apply', label: '장학금 신청하기' },
-      { id: 'national-consent', label: '가구원 정보제공 동의' },
-      { id: 'national-docs', label: '서류 제출 대상인지 확인하고 제출' },
+      { id: 'national-apply', label: '장학금 신청하기', url: KOSAF, where: '신청현황에서 확인' },
+      { id: 'national-consent', label: '가구원 정보제공 동의', url: CONSENT, where: '로그인 후 동의 여부 확인' },
+      { id: 'national-docs', label: '서류 제출 대상인지 확인하고 제출', url: KOSAF, where: '서류제출현황에서 확인' },
     ],
   },
   {
@@ -41,8 +46,8 @@ export const SCHOLARSHIPS: Scholarship[] = [
     source: 'https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_04_01',
     note: '자격을 충족해도 최종 선발은 소속 대학 기준에 따라요.',
     checklist: [
-      { id: 'work-apply', label: '근로장학금 신청하기' },
-      { id: 'work-consent', label: '가구원 정보제공 동의' },
+      { id: 'work-apply', label: '근로장학금 신청하기', url: KOSAF, where: '신청현황에서 확인' },
+      { id: 'work-consent', label: '가구원 정보제공 동의', url: CONSENT, where: '로그인 후 동의 여부 확인' },
       { id: 'work-school', label: '학교 선발 공지 확인' },
     ],
   },
@@ -56,8 +61,8 @@ export const SCHOLARSHIPS: Scholarship[] = [
     note: '2026년 2학기 기준이에요. 참여 대학, 나이, 중복 지원 제한을 공고에서 확인해 주세요.',
     checklist: [
       { id: 'housing-school', label: '우리 학교가 참여 대학인지 확인' },
-      { id: 'housing-apply', label: '2027년 1학기 공고 확인 후 신청' },
-      { id: 'housing-consent', label: '가구원 정보제공 동의' },
+      { id: 'housing-apply', label: '2027년 1학기 공고 확인 후 신청', url: KOSAF, where: '신청현황에서 확인' },
+      { id: 'housing-consent', label: '가구원 정보제공 동의', url: CONSENT, where: '로그인 후 동의 여부 확인' },
     ],
   },
 ];

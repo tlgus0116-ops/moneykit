@@ -557,11 +557,24 @@ function Documents(props: { saved: Saved; setSaved: (next: (s: Saved) => Saved) 
               서류·동의 {formatDeadline(s.documentDeadline)}까지 ({deadlineLabel(s.documentDeadline)})
             </p>
           )}
+          <p className="summary">
+            {s.checklist.length}개 중 {s.checklist.filter((c) => saved.done.includes(c.id)).length}개 완료
+          </p>
           {s.checklist.map((item) => (
-            <label key={item.id} className="check">
-              <Checkbox.Line checked={saved.done.includes(item.id)} onCheckedChange={(v) => toggle(item.id, v)} />
-              <span>{item.label}</span>
-            </label>
+            <div key={item.id} className="task">
+              <label className="check">
+                <Checkbox.Line checked={saved.done.includes(item.id)} onCheckedChange={(v) => toggle(item.id, v)} />
+                <span>
+                  {item.label}
+                  {item.where && <small>{item.where}</small>}
+                </span>
+              </label>
+              {item.url && (
+                <button type="button" className="go" aria-label={`${item.label} 페이지로 이동`} onClick={() => void openLink(item.url!)}>
+                  이동
+                </button>
+              )}
+            </div>
           ))}
         </article>
       ))}
