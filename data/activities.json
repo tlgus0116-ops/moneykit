@@ -7,8 +7,8 @@
     "requirement": "지원구간 9구간(라) 이하, 직전 학기 70점 이상 (예외 있음)",
     "period": "2027년 1학기 · 2차 신청은 2월 2일 ~ 3월 16일",
     "deadline": "2027-01-07T18:00:00+09:00",
-    "source": "https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_04_01",
-    "sourceLabel": "한국장학재단 안내"
+    "source": "https://www.kosaf.go.kr/ko/main.do",
+    "sourceLabel": "한국장학재단에서 신청하기"
   },
   {
     "id": "work-off-campus",
@@ -18,8 +18,8 @@
     "requirement": "지원구간 9구간(라) 이하, 직전 학기 70점 이상 (예외 있음)",
     "period": "2027년 1학기 · 2차 신청은 2월 2일 ~ 3월 16일",
     "deadline": "2027-01-07T18:00:00+09:00",
-    "source": "https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_04_01",
-    "sourceLabel": "한국장학재단 안내"
+    "source": "https://www.kosaf.go.kr/ko/main.do",
+    "sourceLabel": "한국장학재단에서 신청하기"
   },
   {
     "id": "imbank-ambassador",
@@ -29,8 +29,8 @@
     "requirement": "2027년 3월 기준 국내 대학 재학·휴학생, 70명 모집",
     "period": "2027년 3월 ~ 10월",
     "deadline": "2027-01-10T17:00:00+09:00",
-    "source": "https://www.gukjenews.com/news/articleView.html?idxno=3794653",
-    "sourceLabel": "관련 기사"
+    "source": "https://www.imbank.co.kr",
+    "sourceLabel": "iM뱅크 새소식에서 지원서 받기"
   },
   {
     "id": "culture-mentoring",
@@ -40,8 +40,8 @@
     "requirement": "참여 대학 재학생, 휴학생 제외",
     "period": "2026년 3월 ~ 2027년 2월 (일정은 학교마다 달라요)",
     "deadline": null,
-    "source": "https://www.kosaf.go.kr/ko/mkinfo.do?pg=PTMKKsSrvMntoringCult_01M&ttab1=0",
-    "sourceLabel": "한국장학재단 안내"
+    "source": "https://www.kosaf.go.kr/ko/main.do",
+    "sourceLabel": "한국장학재단에서 신청하기"
   },
   {
     "id": "talent-camp-34",
@@ -51,8 +51,8 @@
     "requirement": "참여 대학 재학생, 휴학생도 가능",
     "period": "2026년 12월 ~ 2027년 2월 (모집 일정은 학교마다 달라요)",
     "deadline": null,
-    "source": "https://m.culturegb.com/view.php?idx=2619",
-    "sourceLabel": "관련 기사"
+    "source": "https://www.kosaf.go.kr/ko/main.do",
+    "sourceLabel": "한국장학재단에서 신청하기"
   },
   {
     "id": "youth-edu",
@@ -62,8 +62,8 @@
     "requirement": "참여 대학 재학생, 성적 70점 이상",
     "period": "2026년 3월 ~ 2027년 2월 (일정은 학교마다 달라요)",
     "deadline": null,
-    "source": "https://www.kosaf.go.kr/ko/mkinfo.do?pg=PTMKKsSrvMntoringGive_01M",
-    "sourceLabel": "한국장학재단 안내"
+    "source": "https://www.kosaf.go.kr/ko/main.do",
+    "sourceLabel": "한국장학재단에서 신청하기"
   },
   {
     "id": "dreamclass",
@@ -73,8 +73,8 @@
     "requirement": "중학생 멘토링, 세부 자격은 공고 확인",
     "period": "2027년 3월 ~ 2028년 2월",
     "deadline": "2026-12-21T22:00:00+09:00",
-    "source": "https://www.hanibnews.com/news/articleView.html?idxno=1832",
-    "sourceLabel": "관련 기사"
+    "source": "https://www.dreamclass.org",
+    "sourceLabel": "드림클래스 홈페이지"
   },
   {
     "id": "einstein",
