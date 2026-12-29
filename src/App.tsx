@@ -394,12 +394,25 @@ function Activities() {
   const now = Date.now();
   const [list, status] = useRemote<Activity[]>(ACTIVITY_PATH, ACTIVITIES, Array.isArray);
   const closed = (deadline: string | null) => deadline !== null && now > Date.parse(deadline);
-  const items = [...list].sort((a, b) => Number(closed(a.deadline)) - Number(closed(b.deadline)));
+  const [query, setQuery] = useState('');
+  const word = query.trim().toLowerCase();
+  const items = list
+    .filter((a) => [a.name, a.host, a.reward, a.requirement].some((text) => text.toLowerCase().includes(word)))
+    .sort((a, b) => Number(closed(a.deadline)) - Number(closed(b.deadline)));
 
   return (
     <section>
       <p className="summary">활동하고 장학금을 받는 프로그램이에요. 마감된 공고는 다음 모집을 준비할 때 참고하세요.</p>
       {status === 'stale' && <p className="note">최신 목록을 불러오지 못해 저장된 목록을 보여드려요.</p>}
+      <TextField
+        variant="box"
+        label="활동 찾기"
+        labelOption="sustain"
+        placeholder="멘토링, 근로, 기관 이름"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {items.length === 0 && <p className="empty">찾는 활동이 없어요.</p>}
       {items.map((a) => (
         <article key={a.id} className="card">
           <div className="row">
