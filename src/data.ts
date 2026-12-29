@@ -54,15 +54,11 @@ export const SCHOLARSHIPS: Scholarship[] = [
   {
     id: 'housing',
     name: '주거안정장학금',
-    summary: '원거리 대학에 다니는 기초·차상위 학생의 주거비를 지원해요',
+    summary: '2027년부터 청년월세 지원으로 합쳐졌어요',
     applyDeadline: null,
     documentDeadline: null,
-    source: 'https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_18&ttab1=1',
-    note: '2026년 2학기 기준이에요. 참여 대학, 나이, 중복 지원 제한을 공고에서 확인해 주세요.',
-    checklist: [
-      { id: 'housing-school', label: '우리 학교가 참여 대학인지 확인' },
-      { id: 'housing-apply', label: '2027년 1학기 공고 확인 후 신청', url: KOSAF, where: '신청현황에서 확인', go: '신청', goDone: '신청 내역' },
-      { id: 'housing-consent', label: '가구원 정보제공 동의', url: CONSENT, where: '로그인 후 동의 여부 확인', go: '동의', goDone: '동의 현황' },
-    ],
+    source: 'https://www.kosaf.go.kr/ko/notice.do?mode=view&seqNo=21496',
+    note: '대신 국토교통부 청년월세 지원을 확인해 보세요. 월 20만 원을 24개월(기초·차상위 48개월) 지원할 예정이고, 18~34세, 월 소득 274만 원 이하가 기준이에요. 군 복무 기간에 따라 나이는 최대 3세 늘어나요. 신청 시기와 자세한 조건은 2027년 공고를 확인해 주세요.',
+    checklist: [],
   },
 ];

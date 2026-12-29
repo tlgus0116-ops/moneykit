@@ -10,8 +10,6 @@ const base: Profile = {
   credits: '15',
   gpa: '3.5',
   band: 'na',
-  distance: 'near',
-  unmarried: 'yes',
 };
 
 test('재학생 기준 충족', () => {

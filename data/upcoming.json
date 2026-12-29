@@ -44,7 +44,7 @@
       "봉사활동 증빙 모으기 (있으면)",
       "신청할 PC 준비"
     ],
-    "source": "https://www.kosaf.go.kr/ko/main.do"
+    "source": "https://www.kosaf.go.kr/ssoext/portal_gateway.jsp?bsnId=MK&ref=PTMKMntois_01M&hmNavi=MK,02,01,00&krdsUse="
   },
   {
     "id": "blue-lighthouse",

@@ -60,11 +60,14 @@ export default function App() {
   const [saved, setSaved] = useState<Saved>(EMPTY_SAVED);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<Tab>('profile');
+  const [flow, setFlow] = useState<{ start: StepId; single: boolean } | null>(null);
+  const [finding, setFinding] = useState(false);
 
   useEffect(() => {
     load().then((value) => {
       setSaved(value);
       if (isComplete(value.profile)) setTab('result');
+      else setFlow({ start: stepsOf(value.profile).find((id) => !isAnswered(value.profile, id)) ?? 'enrollment', single: false });
       setReady(true);
     });
   }, []);
@@ -83,15 +86,60 @@ export default function App() {
   const update = (patch: Partial<Profile>) =>
     setSaved((s) => ({ ...s, profile: { ...s.profile, ...patch } }));
 
+  const firstEmpty = stepsOf(profile).find((id) => !isAnswered(profile, id)) ?? 'enrollment';
+  const openWizard = () => setFlow({ start: firstEmpty, single: false });
+
+  if (finding) {
+    return (
+      <main>
+        <Finding
+          onDone={() => {
+            setFinding(false);
+            setTab('result');
+          }}
+        />
+      </main>
+    );
+  }
+
+  if (flow) {
+    return (
+      <main>
+        <Wizard
+          profile={profile}
+          update={update}
+          start={flow.start}
+          single={flow.single}
+          onDone={() => {
+            setFlow(null);
+            if (flow.single) setTab('profile');
+            else setFinding(true);
+          }}
+          onExit={() => {
+            setFlow(null);
+            if (!flow.single) setTab('notice');
+          }}
+        />
+      </main>
+    );
+  }
+
   return (
     <main>
       <header>
         <span className="brand">장학킥</span>
         {tab !== 'result' && <h1>{TABS.find((t) => t.id === tab)?.title}</h1>}
       </header>
-      {tab === 'profile' && <ProfileForm profile={profile} update={update} onDone={() => setTab('result')} />}
+      {tab === 'profile' && (
+        <ProfileSummary
+          profile={profile}
+          onEdit={(start) => setFlow({ start, single: true })}
+          onRestart={() => setFlow({ start: 'enrollment', single: false })}
+          onDone={() => setTab('result')}
+        />
+      )}
       {tab === 'result' && (
-        <Results profile={profile} goProfile={() => setTab('profile')} goDocs={() => setTab('docs')} />
+        <Results profile={profile} goProfile={openWizard} goDocs={() => setTab('docs')} />
       )}
       {tab === 'notice' && <Notices />}
       {tab === 'activity' && <ActivityTab saved={saved} setSaved={setSaved} goDocs={() => setTab('docs')} />}
@@ -102,7 +150,7 @@ export default function App() {
       </footer>
       <nav>
         {TABS.map((t) => (
-          <button key={t.id} type="button" aria-current={tab === t.id} onClick={() => setTab(t.id)}>
+          <button key={t.id} type="button" aria-current={tab === t.id} onClick={() => (t.id === 'profile' && !isComplete(profile) ? openWizard() : setTab(t.id))}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={t.icon} />
             </svg>
@@ -114,113 +162,232 @@ export default function App() {
   );
 }
 
-function ProfileForm(props: { profile: Profile; update: (patch: Partial<Profile>) => void; onDone: () => void }) {
-  const { profile, update } = props;
-  const enrolled = profile.enrollment === 'enrolled';
+type StepId = 'enrollment' | 'credits' | 'gpa' | 'band';
+
+const ENROLLMENTS: [Profile['enrollment'], string][] = [
+  ['first', '신입·편입·재입학'],
+  ['enrolled', '재학·복학'],
+];
+const BANDS: [Profile['band'], string][] = [
+  ['basic', '기초·차상위'],
+  ['ga', '가 (옛 1~3구간)'],
+  ['na', '나 (옛 4~6구간)'],
+  ['da', '다 (옛 7~8구간)'],
+  ['ra', '라 (옛 9구간)'],
+  ['ma', '마 (옛 10구간)'],
+  ['unknown', '잘 몰라요'],
+];
+
+const labelOf = <T extends string>(options: [T, string][], value: T) => options.find(([v]) => v === value)?.[1] ?? '';
+
+function stepsOf(p: Profile): StepId[] {
+  return p.enrollment === 'enrolled'
+    ? ['enrollment', 'credits', 'gpa', 'band']
+    : ['enrollment', 'band'];
+}
+
+function isAnswered(p: Profile, step: StepId): boolean {
+  if (step === 'credits') return p.lastTerm || isNumberIn(p.credits, 0, 30);
+  if (step === 'gpa') return hasGpa(p);
+  return p[step] !== '';
+}
+
+function BigChoices<T extends string>(props: { value: T; options: [T, string][]; onPick: (value: T) => void }) {
+  return (
+    <div className="big-choices">
+      {props.options.map(([value, label]) => (
+        <button key={value} type="button" className="big-chip" aria-pressed={props.value === value} onClick={() => props.onPick(value)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Wizard(props: {
+  profile: Profile;
+  update: (patch: Partial<Profile>) => void;
+  start: StepId;
+  single: boolean;
+  onDone: () => void;
+  onExit: () => void;
+}) {
+  const { profile, update, single } = props;
+  const [step, setStep] = useState<StepId>(props.start);
+  const [back, setBack] = useState(false);
+  const steps = stepsOf(profile);
+  const index = steps.indexOf(step);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step]);
+
+  const advance = (next: Profile) => {
+    setBack(false);
+    const order = stepsOf(next);
+    const target = single ? order.find((id) => !isAnswered(next, id)) : order[order.indexOf(step) + 1];
+    if (target) setStep(target);
+    else props.onDone();
+  };
+  const pick = (patch: Partial<Profile>) => {
+    update(patch);
+    advance({ ...profile, ...patch });
+  };
+  const goBack = () => {
+    if (single || index <= 0) return props.onExit();
+    setBack(true);
+    setStep(steps[index - 1]);
+  };
+
   const creditsError = profile.credits !== '' && !isNumberIn(profile.credits, 0, 30);
   const gpaError = profile.gpa !== '' && !hasGpa(profile);
+  const next = (
+    <Button display="block" disabled={!isAnswered(profile, step)} onClick={() => advance(profile)}>
+      {single ? '저장하기' : '다음'}
+    </Button>
+  );
 
-  const answered = [
-    profile.enrollment === 'first' ||
-      (enrolled && hasGpa(profile) && (profile.lastTerm || isNumberIn(profile.credits, 0, 30))),
-    profile.band !== '',
-    profile.distance !== '',
-    profile.unmarried !== '',
-  ].filter(Boolean).length;
+  return (
+    <section className="wizard">
+      <div className="wizard-top">
+        {single || index > 0 ? (
+          <button type="button" className="back" aria-label="이전" onClick={goBack}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+        ) : (
+          <span className="brand">장학킥</span>
+        )}
+        {!single && index === 0 && (
+          <button type="button" className="skip" onClick={props.onExit}>
+            먼저 둘러보기
+          </button>
+        )}
+        {!single && index > 0 && (
+          <span className="count">
+            {index + 1} / {steps.length}
+          </span>
+        )}
+      </div>
+      {!single && (
+        <div className="bar">
+          <i style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
+        </div>
+      )}
+      <div key={step} className={back ? 'step slide-back' : 'step slide'}>
+        {step === 'enrollment' && (
+          <>
+            <h1>{'2027년 1학기에\n어떤 학생인가요?'}</h1>
+            <BigChoices value={profile.enrollment} options={ENROLLMENTS} onPick={(enrollment) => pick({ enrollment })} />
+          </>
+        )}
+        {step === 'credits' && (
+          <>
+            <h1>{'직전 학기에\n몇 학점 들었어요?'}</h1>
+            <div className="fields">
+              <TextField
+                variant="box"
+                label="이수 학점"
+                labelOption="sustain"
+                placeholder="예: 15"
+                inputMode="numeric"
+                value={profile.credits}
+                hasError={creditsError}
+                help={creditsError ? '0에서 30 사이로 입력해 주세요' : undefined}
+                onChange={(e) => update({ credits: e.target.value })}
+              />
+              <label className="check">
+                <Checkbox.Line checked={profile.lastTerm} onCheckedChange={(lastTerm) => update({ lastTerm })} />
+                <span>졸업학기이거나 초과학기예요</span>
+              </label>
+            </div>
+            {next}
+          </>
+        )}
+        {step === 'gpa' && (
+          <>
+            <h1>{'직전 학기\n평점은 몇 점이에요?'}</h1>
+            <Choices
+              title="성적 만점 기준"
+              value={profile.scale}
+              options={[
+                ['4.5', '4.5 만점'],
+                ['4.3', '4.3 만점'],
+                ['4.0', '4.0 만점'],
+              ]}
+              onChange={(scale) => update({ scale })}
+            />
+            <div className="fields">
+              <TextField
+                variant="box"
+                label={`평점 (${profile.scale} 만점)`}
+                labelOption="sustain"
+                placeholder="예: 3.5"
+                inputMode="decimal"
+                value={profile.gpa}
+                hasError={gpaError}
+                help={gpaError ? `0에서 ${profile.scale} 사이로 입력해 주세요` : undefined}
+                onChange={(e) => update({ gpa: e.target.value })}
+              />
+            </div>
+            {next}
+          </>
+        )}
+        {step === 'band' && (
+          <>
+            <h1>{'학자금 지원구간을\n알고 있나요?'}</h1>
+            <BigChoices value={profile.band} options={BANDS} onPick={(band) => pick({ band })} />
+            <BandFinder onApply={(band) => pick({ band })} />
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Finding({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    const timer = setTimeout(onDone, 1400);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <section className="finding" role="status">
+      <i className="spinner" aria-hidden="true" />
+      <h1>{'나에게 맞는 장학금을\n찾고 있어요'}</h1>
+      <p className="summary">성적과 지원구간을 확인하는 중이에요</p>
+    </section>
+  );
+}
+
+function ProfileSummary(props: { profile: Profile; onEdit: (step: StepId) => void; onRestart: () => void; onDone: () => void }) {
+  const { profile } = props;
+  const answers: Record<StepId, [string, string]> = {
+    enrollment: ['학생 구분', labelOf(ENROLLMENTS, profile.enrollment)],
+    credits: ['직전 학기 이수 학점', profile.lastTerm ? '졸업·초과학기' : `${profile.credits}학점`],
+    gpa: ['직전 학기 평점', `${profile.gpa} / ${profile.scale}`],
+    band: ['학자금 지원구간', labelOf(BANDS, profile.band)],
+  };
 
   return (
     <section>
-      <div className="progress">
-        <div className="bar">
-          <i style={{ width: `${answered * 25}%` }} />
-        </div>
-        <span>{answered === 4 ? '다 입력했어요' : `4개 중 ${answered}개 입력했어요`}</span>
+      <div className="card list">
+        {stepsOf(profile).map((id) => (
+          <button key={id} type="button" className="answer" onClick={() => props.onEdit(id)}>
+            <span>
+              <small>{answers[id][0]}</small>
+              <strong>{isAnswered(profile, id) ? answers[id][1] : '아직 입력하지 않았어요'}</strong>
+            </span>
+            <em>{isAnswered(profile, id) ? '바꾸기' : '입력하기'}</em>
+          </button>
+        ))}
       </div>
-      <Choices
-        title="2027년 1학기에 나는"
-        value={profile.enrollment}
-        options={[
-          ['first', '신입·편입·재입학'],
-          ['enrolled', '재학·복학'],
-        ]}
-        onChange={(enrollment) => update({ enrollment })}
-      />
-      {enrolled && (
-        <div className="fields">
-          <TextField
-            variant="box"
-            label="직전 학기 이수 학점"
-            labelOption="sustain"
-            placeholder="예: 15"
-            inputMode="numeric"
-            value={profile.credits}
-            hasError={creditsError}
-            help={creditsError ? '0에서 30 사이로 입력해 주세요' : undefined}
-            onChange={(e) => update({ credits: e.target.value })}
-          />
-          <Choices
-            title="성적 만점 기준"
-            value={profile.scale}
-            options={[
-              ['4.5', '4.5 만점'],
-              ['4.3', '4.3 만점'],
-              ['4.0', '4.0 만점'],
-            ]}
-            onChange={(scale) => update({ scale })}
-          />
-          <TextField
-            variant="box"
-            label={`직전 학기 평점 (${profile.scale} 만점)`}
-            labelOption="sustain"
-            placeholder="예: 3.5"
-            inputMode="decimal"
-            value={profile.gpa}
-            hasError={gpaError}
-            help={gpaError ? `0에서 ${profile.scale} 사이로 입력해 주세요` : undefined}
-            onChange={(e) => update({ gpa: e.target.value })}
-          />
-          <label className="check">
-            <Checkbox.Line checked={profile.lastTerm} onCheckedChange={(lastTerm) => update({ lastTerm })} />
-            <span>졸업학기이거나 초과학기예요</span>
-          </label>
-        </div>
-      )}
-      <Choices
-        title="학자금 지원구간"
-        value={profile.band}
-        options={[
-          ['basic', '기초·차상위'],
-          ['ga', '가 (옛 1~3)'],
-          ['na', '나 (옛 4~6)'],
-          ['da', '다 (옛 7~8)'],
-          ['ra', '라 (옛 9)'],
-          ['ma', '마 (옛 10)'],
-          ['unknown', '잘 몰라요'],
-        ]}
-        onChange={(band) => update({ band })}
-      />
-      <BandFinder onApply={(band) => update({ band })} />
-      <Choices
-        title="부모님 주소에서 학교까지"
-        value={profile.distance}
-        options={[
-          ['far', '통학이 어려워요'],
-          ['near', '통학할 수 있어요'],
-          ['unknown', '잘 몰라요'],
-        ]}
-        onChange={(distance) => update({ distance })}
-      />
-      <Choices
-        title="결혼 여부"
-        value={profile.unmarried}
-        options={[
-          ['yes', '미혼'],
-          ['no', '기혼'],
-        ]}
-        onChange={(unmarried) => update({ unmarried })}
-      />
-      <Button display="block" disabled={!isComplete(profile)} onClick={props.onDone}>
-        {isComplete(profile) ? '결과 보기' : `${4 - answered}개만 더 알려주세요`}
+      <Button display="block" onClick={props.onDone}>
+        결과 보기
+      </Button>
+      <Button display="block" variant="weak" onClick={props.onRestart}>
+        처음부터 다시 입력하기
       </Button>
     </section>
   );
@@ -684,7 +851,7 @@ function ResultCard(props: { scholarship: Scholarship; result: Result; band: Pro
       <button type="button" className="result" aria-expanded={open} onClick={onToggle}>
         <span className="row">
           <strong>{scholarship.name}</strong>
-          <span className={`badge ${result.state}`}>{STATE_LABEL[result.state]}</span>
+          <span className={`badge ${result.state}`}>{scholarship.checklist.length === 0 ? '신청 종료' : STATE_LABEL[result.state]}</span>
         </span>
         <span className="summary">{description}</span>
         <span className="more">{open ? '접기' : '조건 보기'}</span>
@@ -737,7 +904,7 @@ function Documents(props: { saved: Saved; setSaved: SetSaved; goActivity: () => 
     <section>
       <PickedList saved={saved} setSaved={setSaved} goActivity={props.goActivity} />
       <h2 className="docs-title">국가장학금</h2>
-      {SCHOLARSHIPS.map((s) => (
+      {SCHOLARSHIPS.filter((s) => s.checklist.length > 0).map((s) => (
         <article key={s.id} className="card">
           <div className="row">
             <h2>{s.name}</h2>

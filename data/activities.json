@@ -18,15 +18,21 @@
   {
     "id": "db-dreamleader-2027",
     "name": "DB 드림리더 장학생",
-    "limit": "3학년만",
+    "limit": "3학년만 · 8구간 이하",
     "category": "봉사",
     "host": "DB김준기문화재단",
     "reward": "학기당 400만 원 (최대 4회)",
-    "requirement": "2027년 1학기에 5·6학기(3학년), 평점 B0 이상. 2027년에 해외 체류나 인턴을 할 예정이면 안 돼요",
+    "requirement": "2027년 1학기에 5·6학기(3학년), 평점 B0 이상, 8구간(다) 이하. 2027년에 해외 체류나 인턴을 할 예정이면 안 돼요",
     "period": "2027년 2월 ~ 2028년 2월, 봉사 프로그램을 직접 기획하고 실천",
     "deadline": "2027-01-07T17:00:00+09:00",
-    "source": "https://www.dbfoundation.or.kr/",
-    "sourceLabel": "지원하러 가기"
+    "source": "https://www.dbfoundation.or.kr/business/domestic/dreamLeader",
+    "sourceLabel": "지원하러 가기",
+    "docs": [
+      "온라인 신청서 쓰기",
+      "성적증명서 (면접 때)",
+      "주요활동 증명서류 (면접 때)",
+      "학자금 지원구간 통지서 (8구간 이하, 면접 때)"
+    ]
   },
   {
     "id": "work-on-campus",
@@ -97,8 +103,8 @@
     "requirement": "2027년 3월 기준 국내 대학 재학·휴학생, 70명 모집",
     "period": "2027년 3월 ~ 10월",
     "deadline": "2027-01-10T17:00:00+09:00",
-    "source": "https://www.imbank.co.kr",
-    "sourceLabel": "지원하러 가기"
+    "source": "https://linkareer.com/activity/372945",
+    "sourceLabel": "공고 보고 지원하기"
   },
   {
     "id": "ckd-gochon-2027",
@@ -142,8 +148,8 @@
     "requirement": "참여 대학 재학생, 휴학생 제외",
     "period": "2026년 3월 ~ 2027년 2월 (일정은 학교마다 달라요)",
     "deadline": null,
-    "source": "https://www.kosaf.go.kr/ko/main.do",
-    "sourceLabel": "지원하러 가기"
+    "source": "https://www.kosaf.go.kr/ko/mkinfo.do?pg=PTMKKsSrvMntoringCult_01M&naviParam=MK030301",
+    "sourceLabel": "신청 방법 보기"
   },
   {
     "id": "talent-camp-34",
@@ -155,8 +161,8 @@
     "requirement": "참여 대학 재학생, 휴학생도 가능",
     "period": "2026년 12월 ~ 2027년 2월 (모집 일정은 학교마다 달라요)",
     "deadline": null,
-    "source": "https://www.kosaf.go.kr/ko/main.do",
-    "sourceLabel": "지원하러 가기"
+    "source": "https://www.kosaf.go.kr/ssoext/portal_gateway.jsp?bsnId=MK&ref=PTMKKsSrvMntoringCamp_01M&hmNavi=MK,03,02,01,01&krdsUse=",
+    "sourceLabel": "신청 방법 보기"
   },
   {
     "id": "youth-edu",
@@ -168,8 +174,8 @@
     "requirement": "참여 대학 재학생, 성적 70점 이상",
     "period": "2026년 3월 ~ 2027년 2월 (일정은 학교마다 달라요)",
     "deadline": null,
-    "source": "https://www.kosaf.go.kr/ko/main.do",
-    "sourceLabel": "지원하러 가기"
+    "source": "https://www.kosaf.go.kr/ko/mkinfo.do?pg=PTMKKsSrvMntoringGive_01M&naviParam=MK030401",
+    "sourceLabel": "신청 방법 보기"
   },
   {
     "id": "dreamclass",

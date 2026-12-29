@@ -11,8 +11,6 @@ export interface Profile {
   scale: Scale;
   gpa: string;
   band: Band;
-  distance: '' | 'far' | 'near' | 'unknown';
-  unmarried: '' | 'yes' | 'no';
 }
 
 export const EMPTY_PROFILE: Profile = {
@@ -22,8 +20,6 @@ export const EMPTY_PROFILE: Profile = {
   scale: '4.5',
   gpa: '',
   band: '',
-  distance: '',
-  unmarried: '',
 };
 
 export type State = 'pass' | 'fail' | 'unknown';
@@ -63,7 +59,7 @@ function nationalAmount(band: Band): string | null {
 }
 
 export function isComplete(p: Profile): boolean {
-  if (!p.enrollment || !p.band || !p.distance || !p.unmarried) return false;
+  if (!p.enrollment || !p.band) return false;
   if (p.enrollment === 'first') return true;
   return hasGpa(p) && (p.lastTerm || isNumberIn(p.credits, 0, 30));
 }
@@ -144,30 +140,7 @@ export function evaluate(id: ScholarshipId, p: Profile): Result {
         : scoreCheck(p, 2),
     ];
   } else {
-    const income: Check =
-      p.band === 'basic'
-        ? { label: '소득', state: 'pass', detail: '기초·차상위' }
-        : p.band === '' || p.band === 'unknown'
-          ? { label: '소득', state: 'unknown', detail: '기초·차상위 여부를 확인해 주세요.' }
-          : { label: '소득', state: 'fail', detail: '기초·차상위만 대상이에요.' };
-    const distance: Check =
-      p.distance === 'far'
-        ? { label: '거리', state: 'pass', detail: '원거리' }
-        : p.distance === 'near'
-          ? { label: '거리', state: 'fail', detail: '부모님 주소가 통학 가능 지역이에요.' }
-          : { label: '거리', state: 'unknown', detail: '원거리 인정 기준을 확인해 주세요.' };
-    const marriage: Check =
-      p.unmarried === 'no'
-        ? { label: '혼인', state: 'fail', detail: '미혼 학생만 대상이에요.' }
-        : { label: '혼인', state: p.unmarried ? 'pass' : 'unknown', detail: '미혼' };
-    const score: Check =
-      p.enrollment === 'first'
-        ? { label: '성적', state: 'pass', detail: '첫 학기는 적용하지 않아요.' }
-        : scoreCheck(p, 2);
-    checks = [income, distance, marriage, creditCheck({ ...p, lastTerm: false }), score];
-    if (p.enrollment === 'enrolled' && p.lastTerm && !isNumberIn(p.credits, 0, 30)) {
-      checks[3] = { label: '이수 학점', state: 'unknown', detail: '학점 적용 여부를 공고에서 확인해 주세요.' };
-    }
+    checks = [{ label: '신청', state: 'fail', detail: '2027년부터 청년월세 지원으로 합쳐져 신청할 수 없어요.' }];
   }
 
   return { state: combine(checks), checks, amount };
