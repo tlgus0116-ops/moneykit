@@ -4,7 +4,7 @@ import { ACTIVITIES, type Activity } from './activities';
 import { BAND_LIMITS, LIMITS_URL, SIMULATOR_URL, bandFromIncome } from './band';
 import { APPLY_DEADLINE, BASIS_DATE, SCHOLARSHIPS, type Scholarship } from './data';
 import { deadlineLabel, expiryDate, formatDeadline } from './date';
-import { evaluate, isComplete, isNumberIn, type Profile, type Result, type State } from './match';
+import { evaluate, hasGpa, isComplete, isNumberIn, type Profile, type Result, type State } from './match';
 import { ACTIVITY_PATH, NOTICE_PATH, useRemote, type NoticeFile } from './remote';
 import { EMPTY_SAVED, load, openLink, save, type Saved } from './storage';
 
@@ -114,11 +114,11 @@ function ProfileForm(props: { profile: Profile; update: (patch: Partial<Profile>
   const { profile, update } = props;
   const enrolled = profile.enrollment === 'enrolled';
   const creditsError = profile.credits !== '' && !isNumberIn(profile.credits, 0, 30);
-  const scoreError = profile.score !== '' && !isNumberIn(profile.score, 0, 100);
+  const gpaError = profile.gpa !== '' && !hasGpa(profile);
 
   const answered = [
     profile.enrollment === 'first' ||
-      (enrolled && isNumberIn(profile.score, 0, 100) && (profile.lastTerm || isNumberIn(profile.credits, 0, 30))),
+      (enrolled && hasGpa(profile) && (profile.lastTerm || isNumberIn(profile.credits, 0, 30))),
     profile.band !== '',
     profile.distance !== '',
     profile.unmarried !== '',
@@ -154,16 +154,26 @@ function ProfileForm(props: { profile: Profile; update: (patch: Partial<Profile>
             help={creditsError ? '0에서 30 사이로 입력해 주세요' : undefined}
             onChange={(e) => update({ credits: e.target.value })}
           />
+          <Choices
+            title="성적 만점 기준"
+            value={profile.scale}
+            options={[
+              ['4.5', '4.5 만점'],
+              ['4.3', '4.3 만점'],
+              ['4.0', '4.0 만점'],
+            ]}
+            onChange={(scale) => update({ scale })}
+          />
           <TextField
             variant="box"
-            label="직전 학기 성적 (100점 만점)"
+            label={`직전 학기 평점 (${profile.scale} 만점)`}
             labelOption="sustain"
-            placeholder="예: 85"
+            placeholder="예: 3.5"
             inputMode="decimal"
-            value={profile.score}
-            hasError={scoreError}
-            help={scoreError ? '0에서 100 사이로 입력해 주세요' : undefined}
-            onChange={(e) => update({ score: e.target.value })}
+            value={profile.gpa}
+            hasError={gpaError}
+            help={gpaError ? `0에서 ${profile.scale} 사이로 입력해 주세요` : undefined}
+            onChange={(e) => update({ gpa: e.target.value })}
           />
           <label className="check">
             <Checkbox.Line checked={profile.lastTerm} onCheckedChange={(lastTerm) => update({ lastTerm })} />

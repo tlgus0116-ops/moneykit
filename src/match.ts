@@ -2,11 +2,14 @@ import type { ScholarshipId } from './data';
 
 export type Band = '' | 'basic' | 'ga' | 'na' | 'da' | 'ra' | 'ma' | 'unknown';
 
+export type Scale = '4.5' | '4.3' | '4.0';
+
 export interface Profile {
   enrollment: '' | 'first' | 'enrolled';
   lastTerm: boolean;
   credits: string;
-  score: string;
+  scale: Scale;
+  gpa: string;
   band: Band;
   distance: '' | 'far' | 'near' | 'unknown';
   unmarried: '' | 'yes' | 'no';
@@ -16,7 +19,8 @@ export const EMPTY_PROFILE: Profile = {
   enrollment: '',
   lastTerm: false,
   credits: '',
-  score: '',
+  scale: '4.5',
+  gpa: '',
   band: '',
   distance: '',
   unmarried: '',
@@ -49,13 +53,17 @@ const NATIONAL_AMOUNT: Partial<Record<Band, string>> = {
 export function isComplete(p: Profile): boolean {
   if (!p.enrollment || !p.band || !p.distance || !p.unmarried) return false;
   if (p.enrollment === 'first') return true;
-  return isNumberIn(p.score, 0, 100) && (p.lastTerm || isNumberIn(p.credits, 0, 30));
+  return hasGpa(p) && (p.lastTerm || isNumberIn(p.credits, 0, 30));
 }
 
 export function isNumberIn(value: string, min: number, max: number): boolean {
   if (value.trim() === '') return false;
   const n = Number(value);
   return Number.isFinite(n) && n >= min && n <= max;
+}
+
+export function hasGpa(p: Profile): boolean {
+  return isNumberIn(p.gpa, 0, Number(p.scale));
 }
 
 function incomeCheck(band: Band): Check {
@@ -79,23 +87,27 @@ function creditCheck(p: Profile): Check {
     : { label, state: 'fail', detail: `12학점까지 ${gap}학점 부족해요.` };
 }
 
-function scoreCheck(p: Profile, minimum: number): Check {
+function scoreCheck(p: Profile, minimum: 2 | 3): Check {
   const label = '성적';
-  if (!isNumberIn(p.score, 0, 100)) return { label, state: 'unknown', detail: '직전 학기 백분위 점수를 입력해 주세요.' };
-  const gap = Math.round((minimum - Number(p.score)) * 100) / 100;
-  return gap <= 0
-    ? { label, state: 'pass', detail: `${minimum}점 이상` }
-    : { label, state: 'fail', detail: `${minimum}점까지 ${gap}점 부족해요.` };
+  if (!hasGpa(p)) return { label, state: 'unknown', detail: '직전 학기 평점을 입력해 주세요.' };
+  const grade = minimum === 3 ? 'B0(80점)' : 'C0(70점)';
+  const gpa = Number(p.gpa);
+  if (gpa >= minimum) return { label, state: 'pass', detail: `${grade} 이상` };
+  return gpa >= minimum - 0.5
+    ? { label, state: 'unknown', detail: `학교 백분위 점수가 ${grade} 이상인지 확인해 주세요.` }
+    : { label, state: 'fail', detail: `${grade} 기준에 못 미쳐요.` };
 }
 
 function nationalScoreCheck(p: Profile): Check {
   if (p.enrollment === 'first') return { label: '성적', state: 'pass', detail: '첫 학기는 적용하지 않아요.' };
-  const check = scoreCheck(p, p.band === 'basic' ? 70 : 80);
-  if (p.band === 'ga' && check.state === 'fail' && Number(p.score) >= 70) {
-    return { label: '성적', state: 'unknown', detail: 'C학점 경고제 대상이면 가능해요. 남은 횟수를 확인해 주세요.' };
-  }
-  if (p.band === 'unknown' && check.state === 'fail' && Number(p.score) >= 70) {
-    return { label: '성적', state: 'unknown', detail: '지원구간에 따라 70점대도 가능할 수 있어요.' };
+  const check = scoreCheck(p, p.band === 'basic' ? 2 : 3);
+  if (hasGpa(p) && check.state !== 'pass' && Number(p.gpa) >= 2) {
+    if (p.band === 'ga') {
+      return { label: '성적', state: 'unknown', detail: 'C학점 경고제 대상이면 가능해요. 남은 횟수를 확인해 주세요.' };
+    }
+    if (p.band === 'unknown') {
+      return { label: '성적', state: 'unknown', detail: '지원구간에 따라 C학점대도 가능할 수 있어요.' };
+    }
   }
   return check;
 }
@@ -117,7 +129,7 @@ export function evaluate(id: ScholarshipId, p: Profile): Result {
       incomeCheck(p.band),
       p.enrollment === 'first'
         ? { label: '성적', state: 'unknown', detail: '첫 학기 성적 적용 여부는 공고를 확인해 주세요.' }
-        : scoreCheck(p, 70),
+        : scoreCheck(p, 2),
     ];
   } else {
     const income: Check =
@@ -139,7 +151,7 @@ export function evaluate(id: ScholarshipId, p: Profile): Result {
     const score: Check =
       p.enrollment === 'first'
         ? { label: '성적', state: 'pass', detail: '첫 학기는 적용하지 않아요.' }
-        : scoreCheck(p, 70);
+        : scoreCheck(p, 2);
     checks = [income, distance, marriage, creditCheck({ ...p, lastTerm: false }), score];
     if (p.enrollment === 'enrolled' && p.lastTerm && !isNumberIn(p.credits, 0, 30)) {
       checks[3] = { label: '이수 학점', state: 'unknown', detail: '학점 적용 여부를 공고에서 확인해 주세요.' };

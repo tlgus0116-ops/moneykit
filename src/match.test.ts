@@ -8,7 +8,7 @@ const base: Profile = {
   ...EMPTY_PROFILE,
   enrollment: 'enrolled',
   credits: '15',
-  score: '85',
+  gpa: '3.5',
   band: 'na',
   distance: 'near',
   unmarried: 'yes',
@@ -21,22 +21,30 @@ test('재학생 기준 충족', () => {
 });
 
 test('성적과 학점 경계', () => {
-  assert.equal(evaluate('national', { ...base, score: '80', credits: '12' }).state, 'pass');
-  assert.equal(evaluate('national', { ...base, score: '79.9' }).state, 'fail');
+  assert.equal(evaluate('national', { ...base, gpa: '3.0', credits: '12' }).state, 'pass');
+  assert.equal(evaluate('national', { ...base, gpa: '2.9' }).state, 'unknown');
+  assert.equal(evaluate('national', { ...base, gpa: '2.4' }).state, 'fail');
   assert.equal(evaluate('national', { ...base, credits: '11' }).state, 'fail');
   assert.equal(evaluate('national', { ...base, credits: '9', lastTerm: true }).state, 'pass');
 });
 
+test('만점 기준별 입력 범위', () => {
+  assert.equal(isComplete({ ...base, scale: '4.5', gpa: '4.4' }), true);
+  assert.equal(isComplete({ ...base, scale: '4.3', gpa: '4.4' }), false);
+  assert.equal(isComplete({ ...base, scale: '4.0', gpa: '4.1' }), false);
+  assert.equal(isComplete({ ...base, scale: '4.0', gpa: '4.0' }), true);
+});
+
 test('구간별 예외', () => {
-  assert.equal(evaluate('national', { ...base, band: 'basic', score: '70' }).state, 'pass');
-  assert.equal(evaluate('national', { ...base, band: 'ga', score: '75' }).state, 'unknown');
-  assert.equal(evaluate('national', { ...base, band: 'ga', score: '69' }).state, 'fail');
+  assert.equal(evaluate('national', { ...base, band: 'basic', gpa: '2.0' }).state, 'pass');
+  assert.equal(evaluate('national', { ...base, band: 'ga', gpa: '2.2' }).state, 'unknown');
+  assert.equal(evaluate('national', { ...base, band: 'ga', gpa: '1.9' }).state, 'fail');
   assert.equal(evaluate('national', { ...base, band: 'ma' }).state, 'fail');
   assert.equal(evaluate('national', { ...base, band: 'unknown' }).state, 'unknown');
 });
 
 test('신입생은 성적 없이 진단', () => {
-  const first: Profile = { ...base, enrollment: 'first', credits: '', score: '' };
+  const first: Profile = { ...base, enrollment: 'first', credits: '', gpa: '' };
   assert.equal(isComplete(first), true);
   assert.equal(evaluate('national', first).state, 'pass');
   assert.equal(evaluate('work', first).state, 'unknown');
