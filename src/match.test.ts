@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bandFromIncome } from './band';
 import { deadlineLabel, expiryDate } from './date';
+import { groupBySchool, withoutSchool } from './school';
 import { EMPTY_PROFILE, evaluate, isComplete, type Profile } from './match';
 
 const base: Profile = {
@@ -70,4 +71,16 @@ test('내 구간 금액', () => {
   assert.equal(evaluate('national', { ...base, band: 'basic' }).amount, '내 구간 등록금 전액');
   assert.equal(evaluate('national', { ...base, band: 'unknown' }).amount, '학기당 최대 300만 원');
   assert.equal(evaluate('national', { ...base, band: 'ma' }).amount, null);
+});
+
+test('대학교별로 묶기', () => {
+  const items = ['[연세대] 가', '나', '[건국대] 다', '[연세대] 라', '[모집] 마'].map((name) => ({ name }));
+  assert.deepEqual(
+    groupBySchool(items, '공통').map((g) => [g.title, g.items.map((i) => withoutSchool(i.name))]),
+    [
+      ['공통', ['나', '[모집] 마']],
+      ['건국대 학생만', ['다']],
+      ['연세대 학생만', ['가', '라']],
+    ],
+  );
 });

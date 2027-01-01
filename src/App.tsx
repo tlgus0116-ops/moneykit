@@ -6,6 +6,7 @@ import Jobs from './jobs';
 import { BAND_LIMITS, LIMITS_URL, SIMULATOR_URL, bandFromIncome } from './band';
 import { APPLY_DEADLINE, BASIS_DATE, SCHOLARSHIPS, type Scholarship } from './data';
 import { deadlineLabel, expiryDate, formatDeadline } from './date';
+import { groupBySchool, withoutSchool } from './school';
 import { NATIONAL_TIERS, evaluate, hasGpa, isComplete, isNumberIn, type Profile, type Result, type State } from './match';
 import { ACTIVITY_PATH, EMPTY_NOTICES, NOTICE_PATH, UPCOMING_PATH, isNoticeFile, noticeDeadline, noticeId, useRemote, type NoticeFile } from './remote';
 import PartnerCard from './partner';
@@ -476,6 +477,9 @@ function Notices({ saved, setSaved, goDocs }: { saved: Saved; setSaved: SetSaved
       [n.name, n.organization, n.qualification, n.region].some((text) => text.includes(word)),
   );
 
+  const groups = groupBySchool(matched, '여러 대학교에서 신청');
+  const shown = groupBySchool(groups.flatMap((group) => group.items).slice(0, count), '여러 대학교에서 신청');
+
   return (
     <section>
       <AlarmButton />
@@ -496,41 +500,49 @@ function Notices({ saved, setSaved, goDocs }: { saved: Saved; setSaved: SetSaved
       </p>
       {status === 'stale' && <p className="note">최신 공고를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</p>}
       {status !== 'loading' && matched.length === 0 && <p className="empty">보여드릴 공고가 아직 없어요.</p>}
-      {matched.slice(0, count).map((n, i) => (
-        <article key={`${n.organization}-${n.name}-${n.end}-${i}`} className="card">
-          <div className="pickable">
-            {!(Date.parse(`${n.start}T00:00:00+09:00`) > now) && (
-              <PickButton name={n.name} picked={saved.picked.includes(noticeId(n))} onToggle={() => setSaved((s) => togglePicked(s, noticeId(n)))} />
-            )}
-            <div className="row">
-              <h2>{n.name}</h2>
-              <span className="badge dday">{n.varies ? '학교별 일정' : deadlineLabel(noticeDeadline(n), now)}</span>
-            </div>
-          </div>
-          <p className="summary">
-            {n.organization} · {n.start && `${n.start} ~ `}
-            {n.end}
-          </p>
-          {[
-            ['지원', n.support],
-            ['성적', n.grade],
-            ['소득', n.income],
-            ['자격', n.qualification],
-            ['지역', n.region],
-          ].map(
-            ([label, text]) =>
-              text && (
-                <p key={label} className="summary clamp">
-                  <strong>{label}</strong> {text}
-                </p>
-              ),
-          )}
-          {n.url && (
-            <Button display="block" variant="weak" size="medium" onClick={() => void openLink(n.url)}>
-              홈페이지에서 확인
-            </Button>
-          )}
-        </article>
+      {shown.map((group) => (
+        <div key={group.title} className="group">
+          <h2>
+            {group.title}
+            <span>{groups.find((g) => g.title === group.title)?.items.length}개</span>
+          </h2>
+          {group.items.map((n, i) => (
+            <article key={`${n.organization}-${n.name}-${n.end}-${i}`} className="card">
+              <div className="pickable">
+                {!(Date.parse(`${n.start}T00:00:00+09:00`) > now) && (
+                  <PickButton name={n.name} picked={saved.picked.includes(noticeId(n))} onToggle={() => setSaved((s) => togglePicked(s, noticeId(n)))} />
+                )}
+                <div className="row">
+                  <h2>{withoutSchool(n.name)}</h2>
+                  <span className="badge dday">{n.varies ? '학교별 일정' : deadlineLabel(noticeDeadline(n), now)}</span>
+                </div>
+              </div>
+              <p className="summary">
+                {n.organization} · {n.start && `${n.start} ~ `}
+                {n.end}
+              </p>
+              {[
+                ['지원', n.support],
+                ['성적', n.grade],
+                ['소득', n.income],
+                ['자격', n.qualification],
+                ['지역', n.region],
+              ].map(
+                ([label, text]) =>
+                  text && (
+                    <p key={label} className="summary clamp">
+                      <strong>{label}</strong> {text}
+                    </p>
+                  ),
+              )}
+              {n.url && (
+                <Button display="block" variant="weak" size="medium" onClick={() => void openLink(n.url)}>
+                  홈페이지에서 확인
+                </Button>
+              )}
+            </article>
+          ))}
+        </div>
       ))}
       {matched.length > count && (
         <Button display="block" variant="weak" onClick={() => setCount(count + 20)}>
@@ -665,7 +677,7 @@ function Activities({ picked, onPick }: PickProps) {
     .filter((a) => [a.name, a.host, a.reward, a.requirement].some((text) => text.toLowerCase().includes(word)))
     .sort((a, b) => (Date.parse(a.deadline ?? '') || 0) - (Date.parse(b.deadline ?? '') || 0));
   const groups = [
-    { title: '지금 모집 중', items: items.filter((a) => a.deadline !== null && !closed(a.deadline)) },
+    ...groupBySchool(items.filter((a) => a.deadline !== null && !closed(a.deadline)), '지금 모집 중'),
     { title: '학교마다 일정이 달라요', items: items.filter((a) => a.deadline === null) },
     { title: '마감됐어요', items: items.filter((a) => closed(a.deadline)) },
   ].filter((group) => group.items.length > 0);
@@ -706,7 +718,7 @@ function Activities({ picked, onPick }: PickProps) {
                     {!closed(a.deadline) && <PickButton name={a.name} picked={picked.includes(a.id)} onToggle={() => onPick(a.id)} />}
                   <button type="button" className="result" aria-expanded={open} onClick={() => setOpenId(open ? '' : a.id)}>
                     <span className="row">
-                      <strong>{a.name}</strong>
+                      <strong>{closed(a.deadline) ? a.name : withoutSchool(a.name)}</strong>
                       <span className={`badge ${closed(a.deadline) ? 'closed' : 'dday'}`}>
                         {a.deadline ? deadlineLabel(a.deadline, now) : '학교별 일정'}
                       </span>
