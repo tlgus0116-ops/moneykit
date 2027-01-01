@@ -161,6 +161,24 @@
     ]
   },
   {
+    "id": "konkuk-human-rights-17",
+    "name": "[건국대] 인권서포터즈 17기",
+    "limit": "건국대 재학생만",
+    "category": "서포터즈",
+    "host": "건국대학교 인권센터",
+    "reward": "장학금 50만 원 (마일리지 90점)",
+    "requirement": "건국대 재학생 10명 (휴학생·초과학기생 제외). 국가·교내근로, 멘토링 장학금과 함께 받을 수 없어요",
+    "period": "2027년 3월 ~ 6월 초, 매주 수요일 14~17시 총 12회 · 2월 24일 사전교육 필수 · 마감 시각은 공고에 없으니 미리 지원하세요",
+    "deadline": "2027-01-17T23:59:59+09:00",
+    "source": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=15084321&SCH_KEY=&SCH_TARGET=&SCH_VALUE=&display=20&start=1",
+    "sourceLabel": "공고 보고 지원하기",
+    "docs": [
+      "신청서",
+      "자기소개서",
+      "개인정보 수집 동의서"
+    ]
+  },
+  {
     "id": "ckd-gochon-2027",
     "name": "종근당고촌재단 생활비 장학생",
     "limit": "서울 소재 대학 · 2학년 진학 예정자만",
@@ -179,6 +197,18 @@
       "장학생 서약서",
       "증명사진"
     ]
+  },
+  {
+    "id": "porong-6",
+    "name": "대학생서포터즈 포롱 6기",
+    "category": "서포터즈",
+    "host": "강남청소년센터",
+    "reward": "활동비·장학금은 공고에 없음",
+    "requirement": "대학교 재학·휴학생. 청소년 멘토링과 청소년 프로그램 기획·운영",
+    "period": "활동 기간은 공고 확인 · 면접 2월 20일, 발표 2월 24일 · 마감 시각은 공고에 없으니 미리 지원하세요",
+    "deadline": "2027-01-31T23:59:59+09:00",
+    "source": "https://www.syu.ac.kr/blog/2027%EB%85%84-%EC%A0%9C6%EA%B8%B0-%EB%8C%80%ED%95%99%EC%83%9D%EC%84%9C%ED%8F%AC%ED%84%B0%EC%A6%88-%ED%8F%AC%EB%A1%B1-%EC%8B%A0%EA%B7%9C-%EB%AA%A8%EC%A7%91-%EC%95%88%EB%82%B4/",
+    "sourceLabel": "공고 보고 지원하기"
   },
   {
     "id": "universiade-2027",
