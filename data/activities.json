@@ -112,6 +112,21 @@
     ]
   },
   {
+    "id": "cm-hospital-supporters-1",
+    "name": "CM병원 서포터즈 1기",
+    "category": "서포터즈",
+    "host": "CM병원",
+    "reward": "장학금 없음 (MRI 30% 할인 또는 유전자·NK세포 검사 중 하나, 굿즈)",
+    "requirement": "대학생 또는 CM병원을 이용하는 환자·보호자. 1월 20일 18시 발대식에 꼭 참석해야 해요",
+    "period": "2027년 1월 20일 ~ 4월 21일",
+    "deadline": "2027-01-08T18:00:00+09:00",
+    "source": "https://linkareer.com/activity/373377",
+    "sourceLabel": "공고 보고 지원하기",
+    "docs": [
+      "지원서 쓰기"
+    ]
+  },
+  {
     "id": "imbank-ambassador",
     "name": "2027 iM대학생홍보대사",
     "category": "홍보대사",
